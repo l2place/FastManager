@@ -1,0 +1,57 @@
+{
+  "name": "fastmanager",
+  "private": true,
+  "version": "1.0.0",
+  "description": "FastManager — an open-source desktop download manager for Windows, macOS and Linux, built with Tauri 2, Rust and React.",
+  "author": "l2place",
+  "license": "MIT",
+  "homepage": "https://github.com/l2place/FastManager",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/l2place/FastManager.git"
+  },
+  "bugs": {
+    "url": "https://github.com/l2place/FastManager/issues"
+  },
+  "keywords": [
+    "download-manager",
+    "bittorrent",
+    "torrent",
+    "magnet",
+    "ftp",
+    "tauri",
+    "rust",
+    "react"
+  ],
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "tauri": "tauri",
+    "tauri:dev": "tauri dev",
+    "tauri:build": "tauri build",
+    "icons": "python scripts/gen_icons.py"
+  },
+  "dependencies": {
+    "@tauri-apps/api": "^2.13.0",
+    "@tauri-apps/plugin-dialog": "^2.9.0",
+    "@tauri-apps/plugin-opener": "^2.7.3",
+    "clsx": "^2.1.1",
+    "lucide-react": "^0.468.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "zustand": "^5.0.2"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2.13.1",
+    "@types/react": "^18.3.18",
+    "@types/react-dom": "^18.3.5",
+    "@vitejs/plugin-react": "^4.3.4",
+    "autoprefixer": "^10.4.20",
+    "postcss": "^8.4.49",
+    "tailwindcss": "^3.4.17",
+    "typescript": "~5.7.3",
+    "vite": "^6.0.7"
+  }
+}

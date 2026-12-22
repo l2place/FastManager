@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>FastManager Bridge — Options</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="wrap">
+      <div class="head">
+        <img src="icons/icon128.png" alt="FastManager" />
+        <div>
+          <h1>FastManager Download Bridge</h1>
+          <p>Browser extension options</p>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Connection</h2>
+        <div class="sub">
+          The bridge talks only to FastManager on your own machine. Copy the URL, port and token from
+          <b>FastManager → Settings → Browser</b>.
+        </div>
+        <label for="fmUrl">FastManager bridge URL</label>
+        <input id="fmUrl" type="url" placeholder="http://127.0.0.1:17777" spellcheck="false" />
+        <label for="token">API token</label>
+        <div class="row">
+          <input id="token" type="password" placeholder="Paste the token from FastManager settings" spellcheck="false" autocomplete="off" />
+          <button id="reveal" class="ghost small" type="button">Show</button>
+        </div>
+        <div class="row tight" style="margin-top: 14px">
+          <button id="test" class="ghost" type="button">Test connection</button>
+          <button id="save" class="primary" type="button">Save settings</button>
+        </div>
+        <div id="status" class="status"></div>
+      </div>
+
+      <div class="card">
+        <h2>Behaviour</h2>
+        <div class="sub">Choose when the extension hands downloads to FastManager.</div>
+
+        <div class="toggle-row">
+          <div>
+            <div class="t">Intercept browser downloads</div>
+            <div class="d">Matching downloads are cancelled in the browser and sent to FastManager instead. If FastManager is offline the browser keeps the download.</div>
+          </div>
+          <label class="switch"><input id="intercept" type="checkbox" /><span></span></label>
+        </div>
+
+        <div class="toggle-row">
+          <div>
+            <div class="t">Desktop notifications</div>
+            <div class="d">Show a notification when a link is queued or when FastManager cannot be reached.</div>
+          </div>
+          <label class="switch"><input id="notify" type="checkbox" /><span></span></label>
+        </div>
+
+        <label for="extensions">Supported file extensions for interception</label>
+        <input id="extensions" type="text" placeholder="zip, rar, 7z, pdf, exe, msi, mp4, mkv, torrent" spellcheck="false" />
+        <div class="hint">
+          Comma separated, no dots. Leave empty to use the list configured in FastManager settings. Right-click →
+          <b>Download with FastManager</b> always works regardless of this list.
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Quick start</h2>
+        <ol class="steps">
+          <li>Open FastManager and go to <b>Settings → Browser</b>. Make sure the bridge is listening.</li>
+          <li>Click <b>Copy</b> next to the API token and paste it above, then press <b>Save settings</b>.</li>
+          <li>Right-click any link → <b>Download with FastManager</b>, or click a magnet link and it opens straight in the app.</li>
+          <li>Downloads matching the extension list are intercepted automatically.</li>
+        </ol>
+        <div class="hint">Chrome, Edge and Brave use the <kbd>chrome</kbd> build. Firefox uses <kbd>about:debugging</kbd> → Load Temporary Add-on with <kbd>manifest.json</kbd>.</div>
+      </div>
+    </div>
+    <script src="options.js"></script>
+  </body>
+</html>

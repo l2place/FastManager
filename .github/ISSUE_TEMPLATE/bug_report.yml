@@ -1,0 +1,70 @@
+name: Bug report
+description: Report something that is broken in FastManager.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for helping make FastManager better. Please fill in the details below.
+  - type: input
+    id: version
+    attributes:
+      label: FastManager version
+      placeholder: "1.0.0"
+    validations:
+      required: true
+  - type: dropdown
+    id: os
+    attributes:
+      label: Operating system
+      options:
+        - Windows 11
+        - Windows 10
+        - Linux
+        - macOS
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Direct download (HTTP/HTTPS/FTP)
+        - Torrent / Magnet
+        - Website file finder
+        - Browser extension
+        - Settings / UI
+        - Installer
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What did you do, what did you expect, and what happened instead?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open ...
+        2. Add ...
+        3. See error ...
+  - type: textarea
+    id: logs
+    attributes:
+      label: Error messages or logs
+      description: Paste any error toast, log output or screenshot. Remove private URLs or tokens first.
+      render: text
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Checklist
+      options:
+        - label: I searched existing issues and this is not a duplicate.
+          required: true
+        - label: I removed private data (URLs, tokens, personal paths) from the report.
+          required: true

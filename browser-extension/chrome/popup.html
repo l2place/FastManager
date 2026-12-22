@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>FastManager</title>
+    <link rel="stylesheet" href="styles.css" />
+    <style>
+      body {
+        width: 332px;
+        min-height: 280px;
+        background-size: auto, 32px 32px, 32px 32px, auto;
+      }
+      .wrap {
+        padding: 16px 14px 14px;
+      }
+      .head {
+        margin-bottom: 14px;
+        gap: 11px;
+      }
+      .head img {
+        width: 38px;
+        height: 38px;
+        border-radius: 10px;
+      }
+      .head h1 {
+        font-size: 16px;
+      }
+      .head p {
+        font-size: 11px;
+      }
+      .card {
+        padding: 13px;
+        border-radius: 14px;
+        margin-bottom: 10px;
+      }
+      .pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        padding: 4px 10px;
+        border-radius: 999px;
+        border: 1px solid var(--line);
+        background: rgba(255, 255, 255, 0.03);
+        font-size: 11.5px;
+        color: var(--muted);
+        font-weight: 600;
+      }
+      .dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 999px;
+        background: #71717a;
+      }
+      .dot.ok {
+        background: #34d399;
+        box-shadow: 0 0 8px rgba(52, 211, 153, 0.7);
+      }
+      .dot.err {
+        background: #ef233c;
+        box-shadow: 0 0 8px rgba(239, 35, 60, 0.8);
+      }
+      .stats {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 8px;
+        margin-top: 12px;
+      }
+      .stat {
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 8px 9px;
+        background: rgba(255, 255, 255, 0.02);
+      }
+      .stat .k {
+        font-size: 9.5px;
+        text-transform: uppercase;
+        letter-spacing: 0.1em;
+        color: var(--dim);
+        font-weight: 700;
+      }
+      .stat .v {
+        font-size: 17px;
+        font-weight: 800;
+        margin-top: 2px;
+        font-variant-numeric: tabular-nums;
+      }
+      .speed {
+        margin-top: 10px;
+        display: flex;
+        justify-content: space-between;
+        font-size: 11.5px;
+        color: var(--muted);
+      }
+      .speed b {
+        color: #fff;
+        font-family: ui-monospace, Consolas, monospace;
+        font-weight: 600;
+      }
+      .actions {
+        display: flex;
+        gap: 8px;
+      }
+      .actions button {
+        flex: 1;
+      }
+      .tok {
+        font-family: ui-monospace, Consolas, monospace;
+        font-size: 11px;
+        word-break: break-all;
+        color: #a1a1aa;
+        background: #0a0a0b;
+        border: 1px solid var(--line);
+        border-radius: 9px;
+        padding: 7px 9px;
+        margin-top: 8px;
+        user-select: all;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <div class="head">
+        <img src="icons/icon128.png" alt="FastManager" />
+        <div>
+          <h1>FastManager</h1>
+          <p>Desktop Download Manager</p>
+        </div>
+      </div>
+
+      <div class="card">
+        <div style="display: flex; align-items: center; justify-content: space-between">
+          <span class="pill"><span id="dot" class="dot"></span><span id="conn">Checking…</span></span>
+          <button id="options" class="ghost small" type="button">Options</button>
+        </div>
+        <div id="stats" class="stats" style="display: none">
+          <div class="stat"><div class="k">Active</div><div class="v" id="s-active">0</div></div>
+          <div class="stat"><div class="k">Completed</div><div class="v" id="s-done">0</div></div>
+          <div class="stat"><div class="k">Torrents</div><div class="v" id="s-tor">0</div></div>
+        </div>
+        <div id="speeds" class="speed" style="display: none">
+          <span>↓ <b id="s-down">0 B/s</b></span>
+          <span>↑ <b id="s-up">0 B/s</b></span>
+        </div>
+        <div id="msg" class="status"></div>
+      </div>
+
+      <div class="card">
+        <div class="toggle-row" style="padding-top: 0">
+          <div>
+            <div class="t">Intercept downloads</div>
+            <div class="d">Hand matching downloads to FastManager</div>
+          </div>
+          <label class="switch"><input id="intercept" type="checkbox" /><span></span></label>
+        </div>
+        <div id="sendWrap" style="margin-top: 10px; display: none">
+          <button id="send" class="primary" type="button" style="width: 100%">Send current tab link to FastManager</button>
+        </div>
+        <div id="noToken" style="display: none">
+          <div class="hint" style="margin-top: 4px">Paste your FastManager API token to connect this browser:</div>
+          <input id="token" type="password" placeholder="API token" spellcheck="false" autocomplete="off" />
+          <button id="saveToken" class="primary small" type="button" style="width: 100%; margin-top: 8px">Connect</button>
+        </div>
+      </div>
+    </div>
+    <script src="popup.js"></script>
+  </body>
+</html>

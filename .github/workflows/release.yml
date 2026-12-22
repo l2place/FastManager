@@ -1,0 +1,146 @@
+name: Release
+
+# Builds installers for Windows, Linux and macOS, attaches them to a GitHub
+# Release for the current version (tag vX.Y.Z) and publishes the release page.
+#
+# Trigger:
+#   - push a tag like v1.0.0  (git tag v1.0.0 && git push origin v1.0.0)
+#   - Actions -> Release -> Run workflow (builds the version in package.json)
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: ${{ matrix.name }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Windows x64
+            platform: windows-latest
+            args: ""
+          - name: Linux x64
+            platform: ubuntu-22.04
+            args: ""
+          - name: macOS Apple Silicon
+            platform: macos-latest
+            args: "--target aarch64-apple-darwin"
+          - name: macOS Intel
+            platform: macos-latest
+            args: "--target x86_64-apple-darwin"
+    runs-on: ${{ matrix.platform }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Setup Rust (stable)
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.platform == 'macos-latest' && 'aarch64-apple-darwin,x86_64-apple-darwin' || '' }}
+
+      - name: Cache Rust build
+        uses: swatinem/rust-cache@v2
+        with:
+          workspaces: "./src-tauri -> target"
+
+      - name: Install Linux dependencies
+        if: matrix.platform == 'ubuntu-22.04'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            libwebkit2gtk-4.1-dev \
+            libayatana-appindicator3-dev \
+            librsvg2-dev \
+            patchelf \
+            libxdo-dev \
+            libssl-dev \
+            build-essential \
+            curl \
+            wget \
+            file
+
+      - name: Install frontend dependencies
+        run: npm ci
+
+      - name: Build installers and add them to the release
+        uses: tauri-apps/tauri-action@v0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          tagName: v__VERSION__
+          releaseName: "FastManager v__VERSION__"
+          releaseBody: |
+            **FastManager v__VERSION__** is an open-source desktop download manager for Windows, macOS and Linux, built with Rust, Tauri 2 and React.
+
+            ### Highlights
+            - Segmented HTTP/HTTPS downloads with pause/resume, automatic retries, SHA-256 verification and configurable speed limits
+            - Resumable FTP downloads (REST)
+            - BitTorrent engine: magnet links, `.torrent` files, DHT, PEX, HTTP/UDP trackers, selective file download, seeding limits and piece verification
+            - Connected peer inspector with IP addresses, client names, connection type, optional region lookup and Google Maps links
+            - Website link extractor for PDFs, archives, media, documents and installers
+            - Browser extensions for Chrome, Edge, Brave and Firefox
+            - Desktop interface with Home, Downloads, Torrents, Website and Settings, including inline priority controls and seeder/peer statistics
+            - Automatic shutdown when all downloads finish
+            - SQLite history, logs and settings
+
+            ### Downloads
+            | Platform | Files |
+            |---|---|
+            | Windows 10/11 (x64) | `FastManager___VERSION___x64-setup.exe` (recommended), `FastManager___VERSION___x64_en-US.msi` |
+            | Linux (x64) | `FastManager___VERSION___amd64.deb`, `FastManager-___VERSION__-1.x86_64.rpm`, `FastManager___VERSION___amd64.AppImage` |
+            | macOS 11+ | `FastManager___VERSION___aarch64.dmg` (Apple Silicon), `FastManager___VERSION___x64.dmg` (Intel) |
+
+            ### Installation
+            1. Download the file for your platform from **Assets** below.
+            2. Run the installer. The Windows setup displays the MIT license and installs to Program Files.
+            3. Open FastManager and press **Add Download**, or paste a magnet link on **Torrents**.
+            4. Optional: enable browser integration in **Settings > Advanced** and load the extension from `browser-extension/`.
+
+            ### Release notes
+            - Installers are currently unsigned. Windows SmartScreen may show a warning; choose **More info > Run anyway**. On macOS, right-click the app and choose **Open**.
+            - FastManager is released under the MIT License.
+            - Source code, documentation and issue tracker: https://github.com/l2place/FastManager
+
+            **Full changelog:** https://github.com/l2place/FastManager/blob/main/CHANGELOG.md
+          releaseDraft: true
+          prerelease: false
+          args: ${{ matrix.args }}
+
+  publish:
+    name: Publish release page
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Publish the draft release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          VERSION=$(node -p "require('./package.json').version")
+          TAG="v${VERSION}"
+          echo "Publishing release ${TAG}"
+          for i in 1 2 3 4 5 6 7 8 9 10; do
+            if gh release view "$TAG" >/dev/null 2>&1; then break; fi
+            sleep 3
+          done
+          if [ "$(gh release view "$TAG" --json isDraft -q .isDraft)" = "true" ]; then
+            gh release edit "$TAG" --draft=false --latest
+          fi
+          gh release view "$TAG" --json name,tagName,url,isDraft,publishedAt,assets \
+            -q '"\(.name) | \(.tagName) | draft=\(.isDraft) | \(.url) | assets=\(.assets | map(.name) | join(", "))"'

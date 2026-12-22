@@ -1,0 +1,22 @@
+# Dependencies & build output
+node_modules/
+dist/
+src-tauri/target/
+src-tauri/gen/
+*.log
+
+# Local release files prepared for manual upload (see docs/RELEASE.md)
+release/
+
+# Local tooling
+.venv/
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db
+
+# Runtime artefacts
+*.db
+*.db-shm
+*.db-wal
+*.part

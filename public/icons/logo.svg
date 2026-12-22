@@ -1,0 +1,16 @@
+<svg width="64" height="64" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="fm-bg" x1="0" y1="0" x2="0" y2="64" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#1A0709"/>
+      <stop offset="1" stop-color="#050505"/>
+    </linearGradient>
+    <linearGradient id="fm-mark" x1="0" y1="12" x2="0" y2="56" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FF4757"/>
+      <stop offset="0.55" stop-color="#EF233C"/>
+      <stop offset="1" stop-color="#B31223"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="15" fill="url(#fm-bg)"/>
+  <path d="M15 16.5L32 33.5L49 16.5V24.5L32 41.5L15 24.5V16.5Z" fill="url(#fm-mark)"/>
+  <path d="M15 31L32 48L49 31V39L32 56L15 39V31Z" fill="url(#fm-mark)"/>
+</svg>
