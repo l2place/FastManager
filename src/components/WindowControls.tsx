@@ -1,5 +1,5 @@
-import { Minus, X } from "lucide-react";
-import { isTauri } from "../services/api";
+import { ArrowDownToLine, Minus, X } from "lucide-react";
+import { api, isTauri } from "../services/api";
 
 const HIT =
   "group relative flex h-9 w-10 items-center justify-center outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-accent";
@@ -31,6 +31,18 @@ export function WindowControls() {
       >
         <span className={`${FILL} group-hover:bg-field-hover`} aria-hidden="true" />
         <Minus size={14} strokeWidth={1.5} className="relative transition-colors duration-150 group-hover:text-ink-hi" />
+      </button>
+      <button
+        type="button"
+        className={`${HIT} text-ink-mid`}
+        onClick={() => {
+          if (isTauri) void api.hideToTray().catch(() => {});
+        }}
+        aria-label="Run in background"
+        title="Run in background"
+      >
+        <span className={`${FILL} group-hover:bg-field-hover`} aria-hidden="true" />
+        <ArrowDownToLine size={14} strokeWidth={1.5} className="relative transition-colors duration-150 group-hover:text-ink-hi" />
       </button>
       <button
         type="button"

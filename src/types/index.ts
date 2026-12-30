@@ -389,6 +389,7 @@ export interface Settings {
 
   logLevel: string;
   shutdownWhenDone: boolean;
+  closeBehavior: "ask" | "tray" | "quit" | string;
 }
 
 export type ViewId =

@@ -109,6 +109,8 @@ pub struct Settings {
     // ── Advanced
     pub log_level: String,
     pub shutdown_when_done: bool,
+    /// What the close button does: "ask" | "tray" | "quit".
+    pub close_behavior: String,
 }
 
 impl Default for Settings {
@@ -177,6 +179,7 @@ impl Default for Settings {
 
             log_level: "info".into(),
             shutdown_when_done: false,
+            close_behavior: "ask".into(),
         }
     }
 }
@@ -252,6 +255,9 @@ impl Settings {
         }
         if !matches!(self.log_level.as_str(), "error" | "warn" | "info" | "debug" | "trace") {
             self.log_level = "info".into();
+        }
+        if !matches!(self.close_behavior.as_str(), "ask" | "tray" | "quit") {
+            self.close_behavior = "ask".into();
         }
         if self.default_download_dir.trim().is_empty() {
             self.default_download_dir = default_download_dir();
@@ -378,6 +384,20 @@ mod tests {
         settings.normalize();
         assert_eq!(settings.theme, "workbench");
         assert!(!settings.particles);
+    }
+
+    #[test]
+    fn close_behavior_defaults_to_ask_and_rejects_unknown() {
+        let mut settings = Settings::default();
+        assert_eq!(settings.close_behavior, "ask");
+        settings.close_behavior = "nonsense".into();
+        settings.normalize();
+        assert_eq!(settings.close_behavior, "ask");
+        for valid in ["tray", "quit", "ask"] {
+            settings.close_behavior = valid.into();
+            settings.normalize();
+            assert_eq!(settings.close_behavior, valid);
+        }
     }
 
     #[test]

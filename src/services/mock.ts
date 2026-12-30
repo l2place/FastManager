@@ -369,6 +369,7 @@ let settings: Settings = {
   layoutDensity: "comfortable",
   logLevel: "info",
   shutdownWhenDone: false,
+  closeBehavior: "ask",
 };
 
 let categories: Category[] = [

@@ -281,6 +281,20 @@ export function SettingsPage() {
               <Toggle checked={armed} onChange={toggleShutdown} disabled={arming} label="Auto-shutdown" />
             </SettingRow>
           </Section>
+
+          <Section title="Window" subtitle="What happens when you close FastManager.">
+            <SettingRow title="When closing FastManager" description="Keep downloads and seeding running from the system tray, quit, or ask every time.">
+              <select
+                className="select h-8 w-[196px] py-0"
+                value={draft.closeBehavior}
+                onChange={(e) => set("closeBehavior", e.target.value)}
+              >
+                <option value="ask">Ask every time</option>
+                <option value="tray">Run in background</option>
+                <option value="quit">Quit FastManager</option>
+              </select>
+            </SettingRow>
+          </Section>
         </div>
       )}
 

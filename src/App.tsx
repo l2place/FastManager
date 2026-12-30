@@ -1,6 +1,7 @@
 import { AlertTriangle, RefreshCw } from "lucide-react";
 import { useEffect } from "react";
 import { AddDownloadModal } from "./components/AddDownloadModal";
+import { ClosePrompt } from "./components/ClosePrompt";
 import { ConfirmDialog } from "./components/ConfirmDialog";
 import { DownloadDetailModal } from "./components/DownloadDetailModal";
 import { LogoMark } from "./components/Logo";
@@ -92,6 +93,7 @@ export default function App() {
   return (
     <div className="flex h-full w-full flex-col overflow-hidden bg-black text-ink-hi">
       <Titlebar />
+      <ClosePrompt />
 
       {!ready ? (
         <div className="relative min-h-0 flex-1 overflow-hidden">

@@ -25,6 +25,8 @@ use crate::settings::{load_settings, save_settings, Settings};
 use crate::state::AppState;
 use std::sync::atomic::AtomicBool;
 use std::sync::Arc;
+use tauri::menu::{Menu, MenuItem};
+use tauri::tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent};
 use tauri::{Emitter, Manager};
 use tracing_subscriber::EnvFilter;
 
@@ -146,6 +148,65 @@ fn take_pending_torrent() -> Option<incoming::IncomingTorrent> {
     incoming::take_pending()
 }
 
+#[tauri::command]
+fn hide_to_tray(window: tauri::WebviewWindow) -> Result<(), String> {
+    window.hide().map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+fn quit_app(app: tauri::AppHandle) {
+    app.exit(0);
+}
+
+fn build_tray(app: &tauri::AppHandle) -> tauri::Result<()> {
+    let show = MenuItem::with_id(app, "show", "Show FastManager", true, None::<&str>)?;
+    let hide = MenuItem::with_id(app, "hide", "Run in background", true, None::<&str>)?;
+    let quit = MenuItem::with_id(app, "quit", "Quit FastManager", true, None::<&str>)?;
+    let menu = Menu::with_items(app, &[&show, &hide, &quit])?;
+
+    let mut builder = TrayIconBuilder::with_id("fastmanager-tray")
+        .menu(&menu)
+        .show_menu_on_left_click(false)
+        .tooltip("FastManager")
+        .on_menu_event(|app, event| match event.id().as_ref() {
+            "show" => incoming::focus_main(app),
+            "hide" => {
+                if let Some(window) = app.get_webview_window("main") {
+                    let _ = window.hide();
+                }
+            }
+            "quit" => app.exit(0),
+            _ => {}
+        })
+        .on_tray_icon_event(|tray, event| {
+            if let TrayIconEvent::Click {
+                button: MouseButton::Left,
+                button_state: MouseButtonState::Up,
+                ..
+            } = event
+            {
+                let app = tray.app_handle();
+                if let Some(window) = app.get_webview_window("main") {
+                    let visible = window.is_visible().unwrap_or(false);
+                    let minimized = window.is_minimized().unwrap_or(false);
+                    if visible && !minimized {
+                        let _ = window.hide();
+                    } else {
+                        let _ = window.show();
+                        let _ = window.unminimize();
+                        let _ = window.set_focus();
+                    }
+                }
+            }
+        });
+
+    if let Some(icon) = app.default_window_icon().cloned() {
+        builder = builder.icon(icon);
+    }
+    builder.build(app)?;
+    Ok(())
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     let filter = EnvFilter::try_from_default_env().unwrap_or_else(|_| EnvFilter::new("info"));
@@ -180,10 +241,15 @@ pub fn run() {
                     let _ = handle.emit("fm://fatal", e);
                 }
             }
+            if let Err(e) = build_tray(&handle) {
+                tracing::warn!("system tray unavailable: {e}");
+            }
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
             take_pending_torrent,
+            hide_to_tray,
+            quit_app,
             // downloads
             commands::downloads::add_download,
             commands::downloads::list_downloads,

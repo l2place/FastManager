@@ -135,6 +135,8 @@ export const api = {
   // Torrents
   addTorrent: (req: AddTorrentRequest) => call<Torrent>("add_torrent", { req }),
   takePendingTorrent: () => call<OpenTorrentRequest | null>("take_pending_torrent"),
+  hideToTray: () => call<void>("hide_to_tray"),
+  quitApp: () => call<void>("quit_app"),
   listTorrents: () => call<TorrentView[]>("list_torrents"),
   getTorrent: (id: string) => call<TorrentView>("get_torrent", { id }),
   pauseTorrent: (id: string) => call<void>("pause_torrent", { id }),
