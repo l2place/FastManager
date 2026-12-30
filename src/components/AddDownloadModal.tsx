@@ -33,6 +33,7 @@ export function AddDownloadModal() {
   const setTab = useAppStore((s) => s.setAddTab);
   const close = useAppStore((s) => s.closeAdd);
   const presetUrl = useAppStore((s) => s.addPresetUrl);
+  const torrentPreset = useAppStore((s) => s.addTorrentPreset);
   const settings = useAppStore((s) => s.settings);
   const pushToast = useAppStore((s) => s.pushToast);
   const setView = useAppStore((s) => s.setView);
@@ -76,6 +77,15 @@ export function AddDownloadModal() {
       if (presetUrl.toLowerCase().startsWith("magnet:")) setMagnet(presetUrl);
       else setUrl(presetUrl);
     }
+    if (torrentPreset) {
+      if (torrentPreset.kind === "magnet") {
+        setMagnet(torrentPreset.source);
+        setTorrentFile(null);
+      } else {
+        setTorrentFile(torrentPreset.source);
+        setMagnet("");
+      }
+    }
     if (settings) {
       setConnections((v) => v || String(settings.maxConnectionsPerDownload));
       setPriority((v) => (v === "1" ? String(settings.defaultPriority) : v));
@@ -84,7 +94,7 @@ export function AddDownloadModal() {
     const t = setTimeout(() => urlRef.current?.focus(), 60);
     return () => clearTimeout(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open]);
+  }, [open, torrentPreset]);
 
   // Duplicate check with a short debounce.
   useEffect(() => {

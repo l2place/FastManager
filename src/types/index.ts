@@ -408,6 +408,12 @@ export interface AppNotification {
   read?: boolean;
 }
 
+export interface OpenTorrentRequest {
+  source: string;
+  kind: "file" | "magnet" | string;
+  label: string;
+}
+
 export interface ToastItem {
   id: string;
   kind: "success" | "error" | "info" | "warning";

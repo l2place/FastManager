@@ -3,14 +3,25 @@
 //! Windows launches the app as `fastmanager.exe "C:\path\file.torrent"` or
 //! `fastmanager.exe "magnet:?xt=..."`; a second launch while FastManager is
 //! already running arrives through the single-instance plugin with the same
-//! argument list.
+//! argument list. The request is queued for the UI so the user confirms it in
+//! the Add torrent dialog instead of starting a download immediately.
 
-use crate::events;
-use crate::models::AddTorrentRequest;
-use crate::state::AppState;
+use parking_lot::Mutex;
+use serde::Serialize;
 use std::path::{Path, PathBuf};
-use std::sync::Arc;
 use tauri::{AppHandle, Emitter, Manager};
+
+#[derive(Clone, Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct IncomingTorrent {
+    pub source: String,
+    /// "file" | "magnet"
+    pub kind: String,
+    /// Human readable hint for the confirmation dialog.
+    pub label: String,
+}
+
+static PENDING: Mutex<Option<IncomingTorrent>> = Mutex::new(None);
 
 pub fn focus_main(app: &AppHandle) {
     if let Some(window) = app.get_webview_window("main") {
@@ -20,18 +31,35 @@ pub fn focus_main(app: &AppHandle) {
     }
 }
 
-fn request(source: String, kind: &str) -> AddTorrentRequest {
-    AddTorrentRequest {
+fn label_for(source: &str, kind: &str) -> String {
+    if kind == "magnet" {
+        if let Ok(url) = url::Url::parse(source) {
+            if let Some((_, name)) = url.query_pairs().find(|(k, _)| k == "dn") {
+                let name = name.trim();
+                if !name.is_empty() {
+                    return name.to_string();
+                }
+            }
+        }
+        return "Magnet link".to_string();
+    }
+    Path::new(source)
+        .file_name()
+        .and_then(|name| name.to_str())
+        .filter(|name| !name.trim().is_empty())
+        .unwrap_or("Torrent file")
+        .to_string()
+}
+
+fn request(source: String, kind: &str) -> IncomingTorrent {
+    IncomingTorrent {
+        label: label_for(&source, kind),
         source,
         kind: kind.to_string(),
-        dest_dir: None,
-        only_files: None,
-        paused: None,
-        initial_peers: None,
     }
 }
 
-fn requests_from_path(path: &Path, out: &mut Vec<AddTorrentRequest>) {
+fn requests_from_path(path: &Path, out: &mut Vec<IncomingTorrent>) {
     let ext = path
         .extension()
         .and_then(|e| e.to_str())
@@ -58,10 +86,12 @@ fn requests_from_path(path: &Path, out: &mut Vec<AddTorrentRequest>) {
     }
 }
 
-fn resolve_arg(raw: &str, cwd: Option<&str>) -> Option<PathBuf> {
+fn resolve_path(raw: &str, cwd: Option<&str>) -> Option<PathBuf> {
     let cleaned = raw.trim().trim_matches('"');
     if cleaned.starts_with("file://") {
-        return url::Url::parse(cleaned).ok().and_then(|url| url.to_file_path().ok());
+        return url::Url::parse(cleaned)
+            .ok()
+            .and_then(|url| url.to_file_path().ok());
     }
     let path = PathBuf::from(cleaned);
     if path.is_absolute() {
@@ -73,65 +103,41 @@ fn resolve_arg(raw: &str, cwd: Option<&str>) -> Option<PathBuf> {
     }
 }
 
-/// Turns command-line arguments into torrent-add requests.
-/// Unknown arguments, flags and paths without a supported watched extension are ignored.
-pub fn requests_from_args(args: &[String], cwd: Option<&str>) -> Vec<AddTorrentRequest> {
-    let mut out = Vec::new();
+/// Turns command-line arguments into pending open requests.
+/// Flags, the executable path and unknown files are ignored.
+pub fn requests_from_args(args: &[String], cwd: Option<&str>) -> Vec<IncomingTorrent> {
+    let mut out: Vec<IncomingTorrent> = Vec::new();
     for raw in args {
         let cleaned = raw.trim().trim_matches('"');
         if cleaned.is_empty() || cleaned.starts_with('-') {
             continue;
         }
-        let lower = cleaned.to_ascii_lowercase();
-        if lower.starts_with("magnet:") {
-            if !out.iter().any(|r: &AddTorrentRequest| r.source == cleaned) {
+        if cleaned.to_ascii_lowercase().starts_with("magnet:") {
+            if !out.iter().any(|r| r.source == cleaned) {
                 out.push(request(cleaned.to_string(), "magnet"));
             }
             continue;
         }
-        if lower.starts_with("http://") || lower.starts_with("https://") {
-            let path_part = lower.split(['?', '#']).next().unwrap_or("");
-            if path_part.ends_with(".torrent") && !out.iter().any(|r| r.source == cleaned) {
-                out.push(request(cleaned.to_string(), "url"));
-            }
-            continue;
-        }
-        if let Some(path) = resolve_arg(cleaned, cwd) {
-            let before = out.len();
+        if let Some(path) = resolve_path(cleaned, cwd) {
             requests_from_path(&path, &mut out);
-            if out.len() == before {
-                continue;
-            }
         }
     }
     out
 }
 
-/// Adds every torrent/magnet passed to the process and reports the result.
+/// Queues the first torrent/magnet passed to the process and asks the UI to
+/// open its Add torrent confirmation dialog. If no window exists yet, the
+/// frontend picks the request up with `take_pending_torrent` after loading.
 pub fn handle_args(app: &AppHandle, args: &[String], cwd: Option<&str>) {
-    let requests = requests_from_args(args, cwd);
-    if requests.is_empty() {
-        return;
-    }
-    let Some(state) = app.try_state::<Arc<AppState>>().map(|s| s.inner().clone()) else {
+    let Some(req) = requests_from_args(args, cwd).into_iter().next() else {
         return;
     };
-    let handle = app.clone();
-    tauri::async_runtime::spawn(async move {
-        for req in requests {
-            let opened_magnet = req.kind == "magnet";
-            match state.torrents.add_torrent(req).await {
-                Ok(torrent) => {
-                    let title = if opened_magnet { "Magnet opened" } else { "Torrent opened" };
-                    events::notify(&handle, "success", title, &torrent.name, Some(&torrent.id));
-                    let _ = handle.emit("fm://incoming-torrent", &torrent.id);
-                }
-                Err(err) => {
-                    events::notify(&handle, "error", "Could not open torrent", &err.to_string(), None);
-                }
-            }
-        }
-    });
+    *PENDING.lock() = Some(req.clone());
+    let _ = app.emit("fm://open-torrent", &req);
+}
+
+pub fn take_pending() -> Option<IncomingTorrent> {
+    PENDING.lock().take()
 }
 
 #[cfg(test)]
@@ -147,27 +153,25 @@ mod tests {
         let args = vec![
             s(r"C:\Program Files\FastManager\fastmanager.exe"),
             s("--minimized"),
-            s("magnet:?xt=urn:btih:0123456789abcdef0123456789abcdef01234567"),
+            s("magnet:?xt=urn:btih:0123456789abcdef0123456789abcdef01234567&dn=Magnet+Test"),
         ];
         let reqs = requests_from_args(&args, None);
         assert_eq!(reqs.len(), 1);
         assert_eq!(reqs[0].kind, "magnet");
+        assert_eq!(reqs[0].label, "Magnet Test");
         assert!(reqs[0].source.starts_with("magnet:?"));
     }
 
     #[test]
-    fn parses_torrent_path_and_url() {
+    fn parses_torrent_path() {
         let dir = std::env::temp_dir().join(format!("fm-incoming-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let file = dir.join("sample.torrent");
         std::fs::write(&file, b"d4:infod4:name1:xee").unwrap();
-        let reqs = requests_from_args(
-            &[s(&file.to_string_lossy()), s("https://example.com/a.torrent?x=1")],
-            None,
-        );
-        assert_eq!(reqs.len(), 2);
+        let reqs = requests_from_args(&[s(&file.to_string_lossy()), s("https://example.com/a.torrent")], None);
+        assert_eq!(reqs.len(), 1);
         assert_eq!(reqs[0].kind, "file");
-        assert_eq!(reqs[1].kind, "url");
+        assert_eq!(reqs[0].label, "sample.torrent");
         let _ = std::fs::remove_dir_all(&dir);
     }
 

@@ -20,6 +20,7 @@ import type {
   NetSample,
   NetworkDiagnostics,
   NotificationPayload,
+  OpenTorrentRequest,
   PeerInfo,
   Schedule,
   ScheduleInput,
@@ -133,6 +134,7 @@ export const api = {
 
   // Torrents
   addTorrent: (req: AddTorrentRequest) => call<Torrent>("add_torrent", { req }),
+  takePendingTorrent: () => call<OpenTorrentRequest | null>("take_pending_torrent"),
   listTorrents: () => call<TorrentView[]>("list_torrents"),
   getTorrent: (id: string) => call<TorrentView>("get_torrent", { id }),
   pauseTorrent: (id: string) => call<void>("pause_torrent", { id }),

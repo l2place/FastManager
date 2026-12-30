@@ -38,11 +38,16 @@
   WriteRegStr SHCTX "Software\Classes\Applications\fastmanager.exe\DefaultIcon" "" "$INSTDIR\fastmanager.exe,0"
   WriteRegStr SHCTX "Software\Classes\Applications\fastmanager.exe\shell\open\command" "" "$\"$INSTDIR\fastmanager.exe$\" $\"%1$\""
 
-  ; Offer FastManager in the "How do you want to open this file?" / Open With list.
-  ; Do not overwrite an existing default for .torrent so Windows asks on first open.
+  ; Let Windows list FastManager in "How do you want to open this file?".
+  ; The extension deliberately has no default/OpenWithProgids entry so Windows
+  ; asks the first time and the user chooses FastManager (and can tick Always).
   WriteRegStr SHCTX "Software\Classes\.torrent" "Content Type" "application/x-bittorrent"
-  WriteRegStr SHCTX "Software\Classes\.torrent\OpenWithProgids" "FastManager.Torrent" ""
-  WriteRegStr SHCTX "Software\Classes\.magnet\OpenWithProgids" "FastManager.MagnetFile" ""
+  WriteRegStr SHCTX "Software\Classes\Applications\fastmanager.exe\SupportedTypes" ".torrent" ""
+  WriteRegStr SHCTX "Software\Classes\Applications\fastmanager.exe\SupportedTypes" ".magnet" ""
+  ; Remove OpenWithProgids entries written by older FastManager installers so the
+  ; extension goes back to the Windows app chooser on first open.
+  DeleteRegValue SHCTX "Software\Classes\.torrent\OpenWithProgids" "FastManager.Torrent"
+  DeleteRegValue SHCTX "Software\Classes\.magnet\OpenWithProgids" "FastManager.MagnetFile"
 
   ; If nothing handles magnet: links yet, register FastManager as the handler.
   ; If another app already owns magnet:, leave its default intact; FastManager is

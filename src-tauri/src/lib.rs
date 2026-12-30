@@ -141,6 +141,11 @@ async fn init_app(handle: tauri::AppHandle) -> Result<Arc<AppState>, String> {
     Ok(state)
 }
 
+#[tauri::command]
+fn take_pending_torrent() -> Option<incoming::IncomingTorrent> {
+    incoming::take_pending()
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     let filter = EnvFilter::try_from_default_env().unwrap_or_else(|_| EnvFilter::new("info"));
@@ -178,6 +183,7 @@ pub fn run() {
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
+            take_pending_torrent,
             // downloads
             commands::downloads::add_download,
             commands::downloads::list_downloads,

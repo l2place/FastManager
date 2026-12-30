@@ -6,6 +6,7 @@ import type {
   AppSnapshot,
   BrowserConfig,
   Category,
+  OpenTorrentRequest,
   NotificationPayload,
   Schedule,
   Settings,
@@ -43,6 +44,7 @@ interface AppStore {
   addOpen: boolean;
   addTab: AddTab;
   addPresetUrl: string | null;
+  addTorrentPreset: OpenTorrentRequest | null;
   selectedDownloadId: string | null;
   detailTab: DetailTab;
   selectedTorrentId: string | null;
@@ -54,6 +56,7 @@ interface AppStore {
   setView: (view: ViewId) => void;
   setSearch: (q: string) => void;
   openAdd: (tab?: AddTab, url?: string | null) => void;
+  openIncomingTorrent: (req: OpenTorrentRequest) => void;
   closeAdd: () => void;
   setAddTab: (tab: AddTab) => void;
   refreshSnapshot: () => Promise<void>;
@@ -174,6 +177,7 @@ export const useAppStore = create<AppStore>((set, get) => ({
   addOpen: false,
   addTab: "direct",
   addPresetUrl: null,
+  addTorrentPreset: null,
   selectedDownloadId: null,
   detailTab: "details",
   selectedTorrentId: null,
@@ -254,6 +258,12 @@ export const useAppStore = create<AppStore>((set, get) => ({
         await onEvent<string>("fm://fatal", (msg) => {
           set({ fatal: String(msg) });
         });
+        await onEvent<OpenTorrentRequest>("fm://open-torrent", (req) => {
+          get().openIncomingTorrent(req);
+          void api.takePendingTorrent().catch(() => null);
+        });
+        const pendingTorrent = await api.takePendingTorrent().catch(() => null);
+        if (pendingTorrent) get().openIncomingTorrent(pendingTorrent);
       }
     } catch (e) {
       set({
@@ -275,8 +285,10 @@ export const useAppStore = create<AppStore>((set, get) => ({
   },
   setSearch: (q) => set({ search: q }),
   openAdd: (tab = "direct", url = null) =>
-    set({ addOpen: true, addTab: tab, addPresetUrl: url }),
-  closeAdd: () => set({ addOpen: false, addPresetUrl: null }),
+    set({ addOpen: true, addTab: tab, addPresetUrl: url, addTorrentPreset: null }),
+  openIncomingTorrent: (req) =>
+    set({ addOpen: true, addTab: "torrent", addPresetUrl: null, addTorrentPreset: req }),
+  closeAdd: () => set({ addOpen: false, addPresetUrl: null, addTorrentPreset: null }),
   setAddTab: (tab) => set({ addTab: tab }),
 
   refreshSnapshot: async () => {
