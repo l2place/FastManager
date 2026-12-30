@@ -8,18 +8,6 @@ import { api } from "../services/api";
 import { useAppStore } from "../stores/appStore";
 import type { ExtractResult, ExtractedLink } from "../types";
 
-const KIND_BADGE: Record<string, string> = {
-  pdf: "badge-red",
-  archive: "badge-amber",
-  image: "badge-blue",
-  video: "badge-red",
-  audio: "badge-neutral",
-  document: "badge-blue",
-  software: "badge-green",
-  torrent: "badge-red",
-  file: "badge-neutral",
-};
-
 export function WebsiteDownloader() {
   const settings = useAppStore((s) => s.settings);
   const setView = useAppStore((s) => s.setView);
@@ -97,16 +85,16 @@ export function WebsiteDownloader() {
   return (
     <div className="space-y-4">
       <div>
-        <h1 className="font-display text-[24px] font-extrabold tracking-[-0.025em] text-white">Website</h1>
-        <p className="mt-1 text-[12.5px] text-ink-low">Paste a page address to find links to files on it.</p>
+        <h1 className="font-mono text-[18px] font-bold leading-tight text-ink-hi">Website</h1>
+        <p className="mt-1.5 text-[11px] text-ink-low">Paste a page address to find links to files on it.</p>
       </div>
 
-      <div className="card p-4">
+      <div className="card p-3.5">
         <div className="flex flex-col gap-2 sm:flex-row">
           <div className="relative flex-1">
-            <Globe size={15} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-ink-low" />
+            <Globe size={14} strokeWidth={1.5} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-ink-low" />
             <input
-              className="input h-10 pl-10 font-mono text-[12.5px]"
+              className="input h-9 pl-9 font-mono"
               placeholder="https://example.com/downloads"
               value={url}
               onChange={(e) => setUrl(e.target.value)}
@@ -117,18 +105,16 @@ export function WebsiteDownloader() {
               aria-label="Website URL"
             />
           </div>
-          <button type="button" className="btn-primary h-10 shrink-0 px-5" onClick={scan} disabled={loading}>
-            {loading ? <Loader2 size={16} className="animate-spin" /> : <Search size={16} />}
+          <button type="button" className="btn-primary h-9 shrink-0 px-4" onClick={scan} disabled={loading}>
+            {loading ? <Loader2 size={14} className="animate-spin" /> : <Search size={14} strokeWidth={1.5} />}
             {loading ? "Scanning…" : "Find files"}
           </button>
         </div>
-        {error && (
-          <div className="mt-3 rounded-xl border border-ember/30 bg-ember/10 px-3.5 py-2.5 text-[12px] text-ember-400">{error}</div>
-        )}
+        {error && <div className="notice-error mt-3">{error}</div>}
       </div>
 
       {loading && (
-        <div className="card space-y-2 p-4">
+        <div className="card space-y-2 p-3.5">
           {Array.from({ length: 5 }).map((_, i) => (
             <div key={i} className="skeleton h-11 w-full" />
           ))}
@@ -145,10 +131,10 @@ export function WebsiteDownloader() {
 
       {result && result.links.length > 0 && (
         <div className="card overflow-hidden">
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-4 py-3">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-3.5 py-2.5">
             <div className="min-w-0">
-              <div className="truncate text-[13px] font-semibold text-white">{result.pageTitle || result.pageUrl}</div>
-              <div className="mt-0.5 text-[11.5px] text-ink-low">
+              <div className="truncate text-[13px] font-medium text-ink-hi">{result.pageTitle || result.pageUrl}</div>
+              <div className="mt-1 text-[10.5px] text-ink-low">
                 {result.links.length} file{result.links.length === 1 ? "" : "s"} found · {selectedCount} selected
               </div>
             </div>
@@ -161,40 +147,37 @@ export function WebsiteDownloader() {
                 {allSelected ? "Select none" : "Select all"}
               </button>
               <button type="button" className="btn-primary btn-sm" onClick={queueSelected} disabled={queueing || selectedCount === 0}>
-                {queueing ? <Loader2 size={14} className="animate-spin" /> : <CloudDownload size={14} />}
+                {queueing ? <Loader2 size={13} className="animate-spin" /> : <CloudDownload size={13} strokeWidth={1.5} />}
                 {queueing ? "Adding…" : `Download (${selectedCount})`}
               </button>
             </div>
           </div>
 
           <div className="max-h-[420px] overflow-y-auto">
-            {visible.map((link, idx) => {
+            {visible.map((link) => {
               const checked = picked.has(link.url);
               return (
                 <button
                   key={link.url}
                   type="button"
                   onClick={() => toggle(link.url)}
-                  className={cn(
-                    "flex w-full items-center gap-3 border-b border-line/60 px-4 py-2.5 text-left transition-colors last:border-b-0 hover:bg-white/[0.04]",
-                    idx % 2 === 1 && "bg-white/[0.012]"
-                  )}
+                  className="flex w-full items-center gap-3 border-b border-line px-3.5 py-2 text-left transition-colors duration-150 last:border-b-0 hover:bg-field"
                 >
                   <span
                     className={cn(
-                      "flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-md border transition-all",
-                      checked ? "border-ember bg-ember text-white" : "border-line-strong text-transparent"
+                      "flex h-4 w-4 shrink-0 items-center justify-center rounded-[3px] border transition-colors duration-150",
+                      checked ? "border-accent bg-accent text-white" : "border-line-strong text-transparent"
                     )}
                   >
-                    <Check size={12} strokeWidth={3} />
+                    <Check size={11} strokeWidth={2.5} />
                   </span>
                   <FileTypeIcon category={link.category} filename={link.filename} size={30} />
                   <div className="min-w-0 flex-1">
-                    <div className="truncate text-[12.5px] font-medium text-white" title={link.filename}>{link.filename}</div>
-                    <div className="truncate font-mono text-[10.5px] text-ink-faint" title={link.url}>{link.url}</div>
+                    <div className="truncate text-[13px] font-medium text-ink-hi" title={link.filename}>{link.filename}</div>
+                    <div className="truncate font-mono text-[10px] text-ink-low" title={link.url}>{link.url}</div>
                   </div>
-                  <span className={cn("badge shrink-0 uppercase", KIND_BADGE[link.kind] ?? "badge-neutral")}>{link.ext || link.kind}</span>
-                  <span className="w-[72px] shrink-0 text-right font-mono text-[11.5px] text-ink-mid tabular-nums">
+                  <span className="badge badge-neutral shrink-0 uppercase">{link.ext || link.kind}</span>
+                  <span className="w-[76px] shrink-0 text-right font-mono text-[10.5px] text-ink-mid tabular-nums">
                     {link.size ? formatBytes(link.size) : "—"}
                   </span>
                 </button>
@@ -202,13 +185,13 @@ export function WebsiteDownloader() {
             })}
           </div>
 
-          <div className="border-t border-line px-4 py-3">
+          <div className="border-t border-line px-3.5 py-3">
             <button
               type="button"
-              className="text-[12px] font-medium text-ink-mid transition-colors hover:text-white"
+              className="text-[11.5px] font-medium text-ink-mid transition-colors duration-150 hover:text-ink-hi"
               onClick={() => setShowDest((v) => !v)}
             >
-              <X size={12} className={cn("mr-1 inline transition-transform", !showDest && "rotate-45")} />
+              <X size={12} strokeWidth={1.5} className={cn("mr-1.5 inline transition-transform duration-150", !showDest && "rotate-45")} />
               {showDest ? "Hide destination" : `Save to: ${destDir.trim() || "default folder (auto-organized)"}`}
             </button>
             {showDest && (

@@ -1,36 +1,13 @@
-import { Minus, Square, X, Copy } from "lucide-react";
-import { useEffect, useState } from "react";
+import { Minus, X } from "lucide-react";
 import { isTauri } from "../services/api";
 
-/** Native window controls for the frameless Tauri window. */
+const HIT =
+  "group relative flex h-9 w-10 items-center justify-center outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-accent";
+const FILL =
+  "pointer-events-none absolute inset-x-0.5 inset-y-1 rounded-[3px] transition-colors duration-150";
+
+/** Native window controls for the frameless, fixed-size Tauri window. */
 export function WindowControls() {
-  const [maximized, setMaximized] = useState(false);
-
-  useEffect(() => {
-    if (!isTauri) return;
-    let win: any;
-    let unlisten: (() => void) | undefined;
-    (async () => {
-      try {
-        const mod = await import("@tauri-apps/api/window");
-        win = mod.getCurrentWindow();
-        setMaximized(await win.isMaximized());
-        unlisten = await win.onResized(async () => {
-          try {
-            setMaximized(await win.isMaximized());
-          } catch {
-            // window may be closing
-          }
-        });
-      } catch {
-        // ignore in browser preview
-      }
-    })();
-    return () => {
-      if (unlisten) unlisten();
-    };
-  }, []);
-
   const act = async (fn: (w: any) => Promise<unknown>) => {
     if (!isTauri) return;
     try {
@@ -44,33 +21,26 @@ export function WindowControls() {
   if (!isTauri) return null;
 
   return (
-    <div className="no-drag flex items-center gap-0.5">
+    <div className="no-drag flex h-full items-center">
       <button
         type="button"
-        className="flex h-8 w-9 items-center justify-center rounded-lg text-ink-mid transition-colors hover:bg-white/[0.07] hover:text-white"
+        className={`${HIT} text-ink-mid`}
         onClick={() => act((w) => w.minimize())}
         aria-label="Minimize window"
         title="Minimize"
       >
-        <Minus size={15} />
+        <span className={`${FILL} group-hover:bg-field-hover`} aria-hidden="true" />
+        <Minus size={14} strokeWidth={1.5} className="relative transition-colors duration-150 group-hover:text-ink-hi" />
       </button>
       <button
         type="button"
-        className="flex h-8 w-9 items-center justify-center rounded-lg text-ink-mid transition-colors hover:bg-white/[0.07] hover:text-white"
-        onClick={() => act((w) => w.toggleMaximize())}
-        aria-label={maximized ? "Restore window" : "Maximize window"}
-        title={maximized ? "Restore" : "Maximize"}
-      >
-        {maximized ? <Copy size={13} className="-scale-x-100" /> : <Square size={12.5} />}
-      </button>
-      <button
-        type="button"
-        className="flex h-8 w-9 items-center justify-center rounded-lg text-ink-mid transition-colors hover:bg-ember hover:text-white"
+        className={`${HIT} text-ink-mid`}
         onClick={() => act((w) => w.close())}
         aria-label="Close window"
         title="Close"
       >
-        <X size={16} />
+        <span className={`${FILL} group-hover:bg-error/[0.22]`} aria-hidden="true" />
+        <X size={15} strokeWidth={1.5} className="relative transition-colors duration-150 group-hover:text-error" />
       </button>
     </div>
   );

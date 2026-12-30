@@ -14,15 +14,16 @@
       {
         "label": "main",
         "title": "FastManager",
-        "width": 1400,
-        "height": 880,
-        "minWidth": 1080,
-        "minHeight": 700,
+        "width": 816,
+        "height": 528,
+        "minWidth": 816,
+        "minHeight": 528,
         "center": true,
-        "resizable": true,
+        "resizable": false,
+        "maximizable": false,
         "decorations": false,
         "transparent": false,
-        "backgroundColor": "#050505",
+        "backgroundColor": "#000000",
         "visible": true
       }
     ],
@@ -51,6 +52,9 @@
     "windows": {
       "nsis": {
         "installMode": "perMachine",
+        "installerIcon": "icons/icon.ico",
+        "uninstallerIcon": "icons/icon.ico",
+        "installerHooks": "nsis/hooks.nsh",
         "languages": ["English"],
         "displayLanguageSelector": false
       },

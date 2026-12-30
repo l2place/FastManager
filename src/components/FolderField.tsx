@@ -25,14 +25,14 @@ export function FolderField({ value, onChange, placeholder, label, hint, id }: F
       <div className="flex gap-2">
         <input
           id={id}
-          className="input font-mono text-[12px]"
+          className="input font-mono"
           value={value}
           placeholder={placeholder}
           onChange={(e) => onChange(e.target.value)}
           spellCheck={false}
         />
-        <button type="button" className="btn-secondary shrink-0 px-3" onClick={browse} title="Browse for a folder">
-          <FolderOpen size={15} />
+        <button type="button" className="btn-secondary h-8 w-8 shrink-0 px-0" onClick={browse} title="Browse for a folder">
+          <FolderOpen size={14} strokeWidth={1.5} />
         </button>
       </div>
       {hint && <div className="hint">{hint}</div>}

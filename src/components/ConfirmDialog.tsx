@@ -25,7 +25,8 @@ export function ConfirmDialog() {
       open
       onClose={() => !busy && closeConfirm()}
       title={confirm.title}
-      icon={<AlertTriangle size={19} />}
+      icon={<AlertTriangle size={16} strokeWidth={1.5} />}
+      iconTone={confirm.danger ? "danger" : "accent"}
       widthClass="max-w-md"
       footer={
         <>
@@ -34,7 +35,7 @@ export function ConfirmDialog() {
           </button>
           <button
             type="button"
-            className={confirm.danger ? "btn-primary" : "btn-primary"}
+            className={confirm.danger ? "btn-danger" : "btn-primary"}
             onClick={handleConfirm}
             disabled={busy}
           >
@@ -43,7 +44,7 @@ export function ConfirmDialog() {
         </>
       }
     >
-      <p className="text-[13px] leading-relaxed text-ink-mid">{confirm.message}</p>
+      <p className="text-[12.5px] leading-relaxed text-ink-mid">{confirm.message}</p>
     </Modal>
   );
 }

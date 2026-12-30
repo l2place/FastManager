@@ -226,6 +226,10 @@ export const useAppStore = create<AppStore>((set, get) => ({
         await onEvent<AppSnapshot>("fm://tick", (snap) => {
           set({ snapshot: snap, backendError: null });
         });
+        await onEvent<string>("fm://incoming-torrent", () => {
+          get().setView({ kind: "torrents" });
+          void get().refreshSnapshot();
+        });
         await onEvent<NotificationPayload>("fm://notification", (p) => {
           const kind = p.kind === "error" ? "error" : p.kind === "warning" ? "warning" : p.kind === "success" ? "success" : "info";
           get().pushNotification({

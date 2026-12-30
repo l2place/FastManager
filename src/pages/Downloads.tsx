@@ -145,14 +145,14 @@ export function Downloads() {
     <div className="space-y-4">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="font-display text-[24px] font-extrabold tracking-[-0.025em] text-white">Downloads</h1>
-          <p className="mt-1 text-[12.5px] text-ink-low">
+          <h1 className="font-mono text-[18px] font-bold leading-tight text-ink-hi">Downloads</h1>
+          <p className="mt-1.5 text-[11px] text-ink-low">
             {items.length === 0 ? "No items" : `${items.length} item${items.length === 1 ? "" : "s"}${totalBytes > 0 ? ` · ${formatBytes(totalBytes)}` : ""}`}
             {search ? ` · “${search}”` : ""}
           </p>
         </div>
         <button type="button" className="btn-primary" onClick={() => openAdd("direct")}>
-          <Plus size={16} strokeWidth={2.6} /> Add Download
+          <Plus size={14} strokeWidth={1.5} /> Add Download
         </button>
       </div>
 
@@ -163,16 +163,12 @@ export function Downloads() {
             <button
               key={f.id}
               type="button"
+              className="filter-chip"
+              data-active={filter === f.id}
               onClick={() => setView({ kind: "downloads", filter: f.id })}
-              className={cn(
-                "rounded-lg border px-3 py-1.5 text-[12px] font-semibold transition-colors",
-                filter === f.id
-                  ? "border-ember/45 bg-ember/15 text-white"
-                  : "border-line bg-white/[0.02] text-ink-mid hover:border-line-strong hover:text-white"
-              )}
             >
               {f.label}
-              <span className="ml-1.5 font-mono text-[10.5px] text-ink-low">{counts[f.id] ?? 0}</span>
+              <span className="ml-0.5 font-mono text-[10px] opacity-70">{counts[f.id] ?? 0}</span>
             </button>
           ))}
         </div>
@@ -180,11 +176,11 @@ export function Downloads() {
         <div className="ml-auto flex items-center gap-2">
           {search && (
             <button type="button" className="btn-secondary btn-sm" onClick={() => setSearch("")}>
-              <X size={13} /> Clear search
+              <X size={13} strokeWidth={1.5} /> Clear search
             </button>
           )}
           <select
-            className="select h-8 w-[148px] py-0 text-[12px]"
+            className="select h-8 w-[156px] py-0"
             value={sort}
             onChange={(e) => setSort(e.target.value as SortKey)}
             aria-label="Sort downloads"
@@ -198,13 +194,13 @@ export function Downloads() {
           {items.length > 0 && (
             <button
               type="button"
-              className={cn("btn-secondary btn-sm", selectionMode && "border-ember/40 bg-ember/10 text-white")}
+              className={cn("btn-secondary btn-sm", selectionMode && "border-accent/45 bg-accent-soft text-accent hover:bg-accent/15")}
               onClick={() => {
                 setSelectionMode((v) => !v);
                 if (selectionMode) setSelected(new Set());
               }}
             >
-              <CheckSquare size={14} /> {selectionMode ? "Done" : "Select"}
+              <CheckSquare size={13} strokeWidth={1.5} /> {selectionMode ? "Done" : "Select"}
             </button>
           )}
         </div>
@@ -212,30 +208,30 @@ export function Downloads() {
 
       {/* Bulk actions */}
       {selectionMode && items.length > 0 && (
-        <div className="flex flex-wrap items-center gap-2 rounded-xl border border-ember/30 bg-noir-800/90 px-3.5 py-2.5">
-          <span className="text-[12px] font-semibold text-white">{selectedIds.length} selected</span>
+        <div className="flex flex-wrap items-center gap-2 rounded-[3px] border border-accent/30 bg-panel px-3 py-2">
+          <span className="text-[12px] font-medium text-ink-hi">{selectedIds.length} selected</span>
           <button type="button" className="btn-ghost btn-sm" onClick={() => setSelected(new Set(items.map((d) => d.id)))}>
             Select all
           </button>
           <span className="mx-1 h-4 w-px bg-line" />
           <button type="button" className="btn-secondary btn-sm" disabled={selectedIds.length === 0} onClick={() => bulk("pause", "Paused")}>
-            <CirclePause size={13} /> Pause
+            <CirclePause size={13} strokeWidth={1.5} /> Pause
           </button>
           <button type="button" className="btn-secondary btn-sm" disabled={selectedIds.length === 0} onClick={() => bulk("resume", "Resumed")}>
-            <CirclePlay size={13} /> Resume
+            <CirclePlay size={13} strokeWidth={1.5} /> Resume
           </button>
           <button type="button" className="btn-secondary btn-sm" disabled={selectedIds.length === 0} onClick={() => bulk("restart", "Restarted")}>
-            <RotateCcw size={13} /> Restart
+            <RotateCcw size={13} strokeWidth={1.5} /> Restart
           </button>
           <span className="flex-1" />
           <button type="button" className="btn-danger btn-sm" disabled={selectedIds.length === 0} onClick={() => bulkDelete(false)}>
-            <Trash2 size={13} /> Remove
+            <Trash2 size={13} strokeWidth={1.5} /> Remove
           </button>
           <button type="button" className="btn-danger btn-sm" disabled={selectedIds.length === 0} onClick={() => bulkDelete(true)}>
-            <Trash2 size={13} /> Delete + file
+            <Trash2 size={13} strokeWidth={1.5} /> Delete + file
           </button>
           <button type="button" className="icon-btn h-7 w-7" onClick={clearSelection} aria-label="Cancel selection">
-            <X size={14} />
+            <X size={14} strokeWidth={1.5} />
           </button>
         </div>
       )}
@@ -256,7 +252,7 @@ export function Downloads() {
             description={empty.description}
             action={
               <button type="button" className="btn-primary" onClick={() => openAdd("direct")}>
-                <Plus size={15} /> Add Download
+                <Plus size={14} strokeWidth={1.5} /> Add Download
               </button>
             }
           />

@@ -14,7 +14,6 @@ import { cn, formatSpeed, timeAgo } from "../lib/format";
 import { useAppStore } from "../stores/appStore";
 import type { ViewId } from "../types";
 import { Dropdown } from "./Dropdown";
-import { WindowControls } from "./WindowControls";
 
 function titleFor(view: ViewId): string {
   switch (view.kind) {
@@ -29,6 +28,13 @@ function titleFor(view: ViewId): string {
     case "settings":
       return "Settings";
   }
+}
+
+function notificationTone(kind: string): string {
+  if (kind === "error") return "border-error/40 bg-error/[0.08] text-error";
+  if (kind === "warning") return "border-warn/40 bg-warn/[0.08] text-warn";
+  if (kind === "success") return "border-ok/40 bg-ok/[0.08] text-ok";
+  return "border-accent/40 bg-accent/[0.08] text-accent";
 }
 
 export function Topbar() {
@@ -81,14 +87,12 @@ export function Topbar() {
   const active = (stats?.activeDownloads ?? 0) + (stats?.queuedDownloads ?? 0) + (stats?.torrentActive ?? 0) > 0;
 
   return (
-    <header className="relative z-30 flex h-16 shrink-0 items-center gap-3 border-b border-line bg-noir-900/60 px-5 backdrop-blur-xl drag-region lg:px-8">
-      <span className="font-display text-[16px] font-bold tracking-[-0.01em] text-white truncate">
-        {titleFor(view)}
-      </span>
+    <header className="relative z-30 flex h-12 shrink-0 items-center gap-3 border-b border-line bg-panel px-5 lg:px-7">
+      <span className="truncate text-[15px] font-bold leading-none text-ink-hi">{titleFor(view)}</span>
 
-      <div className="no-drag ml-auto flex shrink-0 items-center gap-2">
+      <div className="ml-auto flex shrink-0 items-center gap-2">
         <div className="relative hidden sm:block">
-          <Search size={15} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-ink-low" />
+          <Search size={14} strokeWidth={1.5} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-ink-low" />
           <input
             ref={inputRef}
             type="text"
@@ -96,39 +100,41 @@ export function Topbar() {
             onChange={(e) => onSearchChange(e.target.value)}
             placeholder="Search…"
             aria-label="Search downloads and torrents"
-            className="h-9 w-[190px] rounded-xl border border-line bg-noir-900/70 pl-9 pr-9 text-[12.5px] text-white placeholder:text-ink-faint transition-all duration-200 focus:border-ember/55 focus:outline-none focus:ring-2 focus:ring-ember/15 md:w-[230px] xl:w-[270px]"
+            className="h-9 w-[196px] rounded-[3px] border border-line bg-field pl-9 pr-9 font-mono text-[13px] text-ink-hi placeholder:text-ink-low transition-colors duration-150 hover:border-line-strong hover:bg-field-hover focus:border-accent focus:bg-field-hover focus:outline-none focus:ring-1 focus:ring-accent md:w-[224px] xl:w-[260px]"
             spellCheck={false}
           />
           {search ? (
             <button
               type="button"
-              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-ink-low hover:text-white"
+              className="absolute right-1.5 top-1/2 flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded-[3px] text-ink-low transition-colors duration-150 hover:bg-field-hover hover:text-ink-hi"
               onClick={() => setSearch("")}
               aria-label="Clear search"
             >
-              <X size={13} />
+              <X size={13} strokeWidth={1.5} />
             </button>
           ) : (
-            <span className="kbd pointer-events-none absolute right-2.5 top-1/2 hidden -translate-y-1/2 xl:inline-flex">/</span>
+            <span className="kbd pointer-events-none absolute right-2 top-1/2 -translate-y-1/2">/</span>
           )}
         </div>
 
         <div
-          className="hidden h-9 items-center gap-2.5 rounded-xl border border-line bg-noir-900/60 px-3 text-[11.5px] md:flex"
+          className="hidden h-9 items-center gap-2.5 rounded-[3px] border border-line bg-field px-2.5 text-[11px] md:flex"
           title={online ? "Live transfer speed" : "Network offline"}
         >
           <span
             className={cn(
-              "h-2 w-2 rounded-full",
-              !online ? "bg-amber-400" : active ? "bg-ember shadow-[0_0_8px_rgba(239,35,60,0.9)]" : "bg-emerald-400"
+              "h-1.5 w-1.5 shrink-0 rounded-full",
+              !online ? "bg-warn" : active ? "bg-accent" : "bg-ok"
             )}
+            aria-hidden="true"
           />
-          <span className="flex items-center gap-1 font-mono text-white tabular-nums">
-            <ArrowDown size={12} className="text-ember-400" />
+          <span className="flex items-center gap-1 font-mono text-ink-hi tabular-nums">
+            <ArrowDown size={12} strokeWidth={1.5} className="text-accent" />
             {formatSpeed(down)}
           </span>
+          <span className="h-3 w-px bg-line" aria-hidden="true" />
           <span className="flex items-center gap-1 font-mono text-ink-mid tabular-nums">
-            <ArrowUp size={12} className="text-sky-400" />
+            <ArrowUp size={12} strokeWidth={1.5} className="text-ink-low" />
             {formatSpeed(up)}
           </span>
         </div>
@@ -138,7 +144,10 @@ export function Topbar() {
           button={(toggle, open) => (
             <button
               type="button"
-              className={cn("icon-btn relative h-9 w-9 rounded-xl border border-line bg-noir-900/60", open && "bg-white/[0.08] text-white")}
+              className={cn(
+                "relative flex h-9 w-9 items-center justify-center rounded-[3px] border border-line bg-field text-ink-mid transition-colors duration-150 hover:bg-field-hover hover:text-ink-hi",
+                open && "bg-field-hover text-ink-hi"
+              )}
               onClick={() => {
                 toggle();
                 if (!open) markRead();
@@ -146,9 +155,9 @@ export function Topbar() {
               aria-label={`Notifications${unread ? `, ${unread} unread` : ""}`}
               title="Notifications"
             >
-              <Bell size={16.5} />
+              <Bell size={15} strokeWidth={1.5} />
               {unread > 0 && (
-                <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-ember px-1 text-[9.5px] font-bold text-white">
+                <span className="absolute -right-1 -top-1 flex h-4 min-w-[16px] items-center justify-center rounded-[3px] bg-accent px-1 text-[9px] font-bold leading-none text-white">
                   {unread > 9 ? "9+" : unread}
                 </span>
               )}
@@ -157,43 +166,39 @@ export function Topbar() {
         >
           {() => (
             <div>
-              <div className="flex items-center justify-between px-2.5 py-2">
-                <span className="text-[12px] font-semibold text-white">Notifications</span>
+              <div className="flex items-center justify-between px-2 py-1.5">
+                <span className="text-[12px] font-medium text-ink-hi">Notifications</span>
                 <div className="flex items-center gap-1">
-                  <button type="button" className="rounded-md p-1 text-ink-low hover:bg-white/[0.06] hover:text-white" onClick={markRead} title="Mark all as read">
-                    <CheckCheck size={14} />
+                  <button type="button" className="icon-btn h-7 w-7" onClick={markRead} title="Mark all as read">
+                    <CheckCheck size={14} strokeWidth={1.5} />
                   </button>
-                  <button type="button" className="rounded-md p-1 text-ink-low hover:bg-white/[0.06] hover:text-white" onClick={clearNotifications} title="Clear all">
-                    <Trash2 size={14} />
+                  <button type="button" className="icon-btn h-7 w-7" onClick={clearNotifications} title="Clear all">
+                    <Trash2 size={14} strokeWidth={1.5} />
                   </button>
                 </div>
               </div>
               <div className="menu-sep" />
               {notifications.length === 0 ? (
                 <div className="flex flex-col items-center gap-2 px-4 py-8 text-center">
-                  <BellOff size={20} className="text-ink-faint" />
-                  <span className="text-[12px] text-ink-low">Nothing yet</span>
+                  <BellOff size={16} strokeWidth={1.5} className="text-ink-low" />
+                  <span className="text-[11px] text-ink-low">Nothing yet</span>
                 </div>
               ) : (
-                <div className="max-h-[320px] overflow-y-auto">
+                <div className="max-h-[320px] space-y-0.5 overflow-y-auto">
                   {notifications.map((n) => (
-                    <div key={n.id} className="flex items-start gap-2.5 rounded-lg px-2.5 py-2 hover:bg-white/[0.04]">
+                    <div key={n.id} className="flex items-start gap-2.5 rounded-[3px] px-2 py-2 transition-colors duration-150 hover:bg-field">
                       <div
                         className={cn(
-                          "mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-md",
-                          n.kind === "error" || n.kind === "warning"
-                            ? "bg-ember/15 text-ember-400"
-                            : n.kind === "success"
-                              ? "bg-emerald-400/10 text-emerald-300"
-                              : "bg-sky-400/10 text-sky-300"
+                          "mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-[3px] border",
+                          notificationTone(n.kind)
                         )}
                       >
-                        <CircleAlert size={13} />
+                        <CircleAlert size={12} strokeWidth={1.5} />
                       </div>
                       <div className="min-w-0 flex-1">
-                        <div className="text-[12px] font-medium text-white">{n.title}</div>
-                        <div className="mt-0.5 break-words text-[11.5px] leading-snug text-ink-mid">{n.body}</div>
-                        <div className="mt-1 text-[10.5px] text-ink-faint">{timeAgo(new Date(n.ts).toISOString())}</div>
+                        <div className="text-[12px] font-medium text-ink-hi">{n.title}</div>
+                        <div className="mt-0.5 break-words text-[11px] leading-snug text-ink-mid">{n.body}</div>
+                        <div className="mt-1 text-[10px] text-ink-low">{timeAgo(new Date(n.ts).toISOString())}</div>
                       </div>
                     </div>
                   ))}
@@ -202,8 +207,6 @@ export function Topbar() {
             </div>
           )}
         </Dropdown>
-
-        <WindowControls />
       </div>
     </header>
   );

@@ -2,7 +2,6 @@ import { FileUp, Loader2, Magnet, Plus, Search, X } from "lucide-react";
 import { useMemo, useState } from "react";
 import { EmptyState } from "../components/EmptyState";
 import { TorrentCard } from "../components/TorrentCard";
-import { cn } from "../lib/format";
 import { api, pickFile } from "../services/api";
 import { useAppStore } from "../stores/appStore";
 
@@ -96,8 +95,8 @@ export function Torrents() {
   return (
     <div className="space-y-4">
       <div>
-        <h1 className="font-display text-[24px] font-extrabold tracking-[-0.025em] text-white">Torrents</h1>
-        <p className="mt-1 text-[12.5px] text-ink-low">
+        <h1 className="font-mono text-[18px] font-bold leading-tight text-ink-hi">Torrents</h1>
+        <p className="mt-1.5 text-[11px] text-ink-low">
           {torrents.length === 0
             ? "Add a magnet link or a .torrent file to start downloading and seeding."
             : `${torrents.length} torrent${torrents.length === 1 ? "" : "s"} · ${counts.seeding} seeding · ${totalSeeders} seeders connected`}
@@ -105,13 +104,13 @@ export function Torrents() {
       </div>
 
       {/* Quick add magnet / file */}
-      <div className="card p-4">
-        <div className="flex flex-col gap-2 sm:flex-row">
-          <div className="relative flex-1">
-            <Magnet size={15} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-ink-low" />
+      <div className="card p-3.5">
+        <div className="flex flex-col gap-2 lg:flex-row">
+          <div className="relative min-w-0 flex-1">
+            <Magnet size={14} strokeWidth={1.5} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-ink-low" />
             <input
               type="text"
-              className="input h-10 pl-10 font-mono text-[12px]"
+              className="input h-9 pl-9 font-mono"
               placeholder="Paste a magnet link (magnet:?xt=urn:btih:…)"
               value={magnet}
               onChange={(e) => setMagnet(e.target.value)}
@@ -122,17 +121,19 @@ export function Torrents() {
               aria-label="Magnet link"
             />
           </div>
-          <button type="button" className="btn-primary h-10 shrink-0 px-4" onClick={addMagnet} disabled={busy !== null || !magnet.trim()}>
-            {busy === "magnet" ? <Loader2 size={15} className="animate-spin" /> : <Plus size={16} />}
-            Add magnet
-          </button>
-          <button type="button" className="btn-secondary h-10 shrink-0 px-4" onClick={addFile} disabled={busy !== null}>
-            {busy === "file" ? <Loader2 size={15} className="animate-spin" /> : <FileUp size={15} />}
-            .torrent file
-          </button>
+          <div className="flex gap-2 lg:shrink-0">
+            <button type="button" className="btn-primary h-9 flex-1 px-3.5 lg:flex-none" onClick={addMagnet} disabled={busy !== null || !magnet.trim()}>
+              {busy === "magnet" ? <Loader2 size={14} className="animate-spin" /> : <Plus size={15} strokeWidth={1.5} />}
+              Add magnet
+            </button>
+            <button type="button" className="btn-secondary h-9 flex-1 px-3.5 lg:flex-none" onClick={addFile} disabled={busy !== null}>
+              {busy === "file" ? <Loader2 size={14} className="animate-spin" /> : <FileUp size={14} strokeWidth={1.5} />}
+              .torrent file
+            </button>
+          </div>
         </div>
-        <div className="mt-2 text-[11.5px] text-ink-low">
-          Magnets download and seed automatically. Folder, seeding limits and paused start are in <b>Settings</b>.
+        <div className="mt-2 text-[10.5px] text-ink-low">
+          Magnets download and seed automatically. Folder, seeding limits and paused start are in <b className="font-medium text-ink-mid">Settings</b>.
         </div>
       </div>
 
@@ -144,21 +145,17 @@ export function Torrents() {
               key={f.id}
               type="button"
               onClick={() => setFilter(f.id)}
-              className={cn(
-                "rounded-lg border px-3 py-1.5 text-[12px] font-semibold transition-colors",
-                filter === f.id
-                  ? "border-ember/45 bg-ember/15 text-white"
-                  : "border-line bg-white/[0.02] text-ink-mid hover:border-line-strong hover:text-white"
-              )}
+              className="filter-chip"
+              data-active={filter === f.id}
             >
               {f.label}
-              <span className="ml-1.5 font-mono text-[10.5px] text-ink-low">{counts[f.id] ?? 0}</span>
+              <span className="ml-0.5 font-mono text-[10px] opacity-70">{counts[f.id] ?? 0}</span>
             </button>
           ))}
         </div>
         {search && (
           <button type="button" className="btn-secondary btn-sm ml-auto" onClick={() => setSearch("")}>
-            <X size={13} /> Clear search
+            <X size={13} strokeWidth={1.5} /> Clear search
           </button>
         )}
       </div>

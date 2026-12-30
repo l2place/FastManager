@@ -55,15 +55,15 @@ export function Home() {
       {/* Greeting */}
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="font-display text-[26px] font-extrabold tracking-[-0.025em] text-white">Your downloads</h1>
-          <p className="mt-1 text-[13px] text-ink-low">Add a link, paste a magnet, or pick up where you left off.</p>
+          <h1 className="font-mono text-[18px] font-bold leading-tight text-ink-hi">Your downloads</h1>
+          <p className="mt-1.5 text-[11px] text-ink-low">Add a link, paste a magnet, or pick up where you left off.</p>
         </div>
         <div className="flex items-center gap-2">
           <button type="button" className="btn-secondary" onClick={() => openAdd("torrent")}>
-            <Magnet size={15} /> Add magnet
+            <Magnet size={13} strokeWidth={1.5} /> Add magnet
           </button>
           <button type="button" className="btn-primary" onClick={() => openAdd("direct")}>
-            <Plus size={16} strokeWidth={2.6} /> Add Download
+            <Plus size={14} strokeWidth={1.5} /> Add Download
           </button>
         </div>
       </div>
@@ -100,9 +100,9 @@ export function Home() {
 
       {/* Active downloads */}
       <section>
-        <div className="mb-2.5 flex items-center justify-between">
-          <h2 className="section-title">Active downloads</h2>
-          <button type="button" className="btn-ghost btn-sm" onClick={() => setView({ kind: "downloads", filter: "all" })}>
+        <div className="mb-2.5 flex items-center justify-between gap-3 border-b border-line pb-2">
+          <h2 className="section-label">Active downloads</h2>
+          <button type="button" className="btn-ghost btn-sm h-6 px-2" onClick={() => setView({ kind: "downloads", filter: "all" })}>
             View all
           </button>
         </div>
@@ -114,7 +114,7 @@ export function Home() {
             compact
             action={
               <button type="button" className="btn-primary btn-sm" onClick={() => openAdd("direct")}>
-                <Plus size={14} /> Add Download
+                <Plus size={13} strokeWidth={1.5} /> Add Download
               </button>
             }
           />
@@ -129,9 +129,9 @@ export function Home() {
 
       {/* Torrents */}
       <section>
-        <div className="mb-2.5 flex items-center justify-between">
-          <h2 className="section-title">Torrents</h2>
-          <button type="button" className="btn-ghost btn-sm" onClick={() => setView({ kind: "torrents" })}>
+        <div className="mb-2.5 flex items-center justify-between gap-3 border-b border-line pb-2">
+          <h2 className="section-label">Torrents</h2>
+          <button type="button" className="btn-ghost btn-sm h-6 px-2" onClick={() => setView({ kind: "torrents" })}>
             View all
           </button>
         </div>
@@ -143,7 +143,7 @@ export function Home() {
             compact
             action={
               <button type="button" className="btn-primary btn-sm" onClick={() => openAdd("torrent")}>
-                <Magnet size={14} /> Add magnet
+                <Magnet size={13} strokeWidth={1.5} /> Add magnet
               </button>
             }
           />
@@ -159,9 +159,9 @@ export function Home() {
       {/* Recently completed */}
       {recentDone.length > 0 && (
         <section>
-          <div className="mb-2.5 flex items-center justify-between">
-            <h2 className="section-title">Recently completed</h2>
-            <button type="button" className="btn-ghost btn-sm" onClick={() => setView({ kind: "downloads", filter: "completed" })}>
+          <div className="mb-2.5 flex items-center justify-between gap-3 border-b border-line pb-2">
+            <h2 className="section-label">Recently completed</h2>
+            <button type="button" className="btn-ghost btn-sm h-6 px-2" onClick={() => setView({ kind: "downloads", filter: "completed" })}>
               View all
             </button>
           </div>

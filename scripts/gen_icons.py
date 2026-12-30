@@ -1,90 +1,25 @@
-"""Generates the FastManager brand icon set (twin chevron mark).
+"""Generates the FastManager brand icon set from scripts/logo-source.png.
 
 Run: python scripts/gen_icons.py
-Outputs: src-tauri/icons/* and public/icons/*.
+Outputs: src-tauri/icons/*, public/icons/* and browser-extension/*/icons/*.
 """
 from pathlib import Path
-from PIL import Image, ImageDraw, ImageFilter
+from PIL import Image
 
 ROOT = Path(__file__).resolve().parent.parent
 TAURI_ICONS = ROOT / "src-tauri" / "icons"
 PUBLIC_ICONS = ROOT / "public" / "icons"
+SOURCE = ROOT / "scripts" / "logo-source.png"
 TAURI_ICONS.mkdir(parents=True, exist_ok=True)
 PUBLIC_ICONS.mkdir(parents=True, exist_ok=True)
 
-S = 1024
-RED = (239, 35, 60)
-RED_BRIGHT = (255, 71, 87)
-RED_DEEP = (179, 18, 35)
+
+def load_master() -> Image.Image:
+    return Image.open(SOURCE).convert("RGBA")
 
 
-def lerp(a, b, t):
-    return tuple(int(a[i] + (b[i] - a[i]) * t) for i in range(3))
-
-
-def build_master() -> Image.Image:
-    # Base: rounded square with vertical dark gradient + top red atmospheric glow.
-    bg = Image.new("RGBA", (S, S), (0, 0, 0, 0))
-    grad = Image.new("RGBA", (S, S), (0, 0, 0, 0))
-    gd = ImageDraw.Draw(grad)
-    for y in range(S):
-        t = y / (S - 1)
-        col = lerp((18, 6, 8), (5, 5, 5), min(1.0, t * 1.15))
-        gd.line([(0, y), (S, y)], fill=col + (255,))
-    # Radial red glow near the top centre.
-    glow = Image.new("RGBA", (S, S), (0, 0, 0, 0))
-    gd2 = ImageDraw.Draw(glow)
-    gd2.ellipse([(S // 2 - 430, -300), (S // 2 + 430, 380)], fill=(239, 35, 60, 120))
-    glow = glow.filter(ImageFilter.GaussianBlur(120))
-    grad.alpha_composite(glow)
-
-    mask = Image.new("L", (S, S), 0)
-    ImageDraw.Draw(mask).rounded_rectangle([(0, 0), (S - 1, S - 1)], radius=225, fill=255)
-    bg.paste(grad, (0, 0), mask)
-
-    # Twin chevrons (speed + download).
-    chevrons = [
-        [(240, 262), (512, 540), (784, 262), (784, 386), (512, 664), (240, 386)],
-        [(240, 506), (512, 784), (784, 506), (784, 630), (512, 908), (240, 630)],
-    ]
-
-    # Glow layer behind the mark.
-    glow_mark = Image.new("RGBA", (S, S), (0, 0, 0, 0))
-    gm = ImageDraw.Draw(glow_mark)
-    for poly in chevrons:
-        gm.polygon(poly, fill=(239, 35, 60, 190))
-    glow_mark = glow_mark.filter(ImageFilter.GaussianBlur(48))
-    bg.alpha_composite(glow_mark)
-
-    # Gradient fill for the mark.
-    mark_mask = Image.new("L", (S, S), 0)
-    mm = ImageDraw.Draw(mark_mask)
-    for poly in chevrons:
-        mm.polygon(poly, fill=255)
-    mark_grad = Image.new("RGBA", (S, S), (0, 0, 0, 0))
-    mg = ImageDraw.Draw(mark_grad)
-    for y in range(S):
-        t = y / (S - 1)
-        if t < 0.5:
-            col = lerp(RED_BRIGHT, RED, t * 2)
-        else:
-            col = lerp(RED, RED_DEEP, (t - 0.5) * 2)
-        mg.line([(0, y), (S, y)], fill=col + (255,))
-    bg.paste(mark_grad, (0, 0), mark_mask)
-
-    # Subtle top highlight on the chevrons.
-    highlight = Image.new("RGBA", (S, S), (0, 0, 0, 0))
-    hd = ImageDraw.Draw(highlight)
-    for poly in chevrons:
-        hd.line(poly[:3], fill=(255, 190, 190, 110), width=8)
-    highlight = highlight.filter(ImageFilter.GaussianBlur(4))
-    highlight.putalpha(Image.composite(highlight.getchannel("A"), Image.new("L", (S, S), 0), mark_mask))
-    bg.alpha_composite(highlight)
-    return bg
-
-
-def save_png(img: Image.Image, path: Path, size: int):
-    img.resize((size, size), Image.LANCZOS).save(path, "PNG")
+def save_png(master: Image.Image, path: Path, size: int):
+    master.resize((size, size), Image.LANCZOS).save(path, "PNG")
 
 
 def save_ico(master: Image.Image, path: Path):
@@ -109,14 +44,14 @@ def save_ico(master: Image.Image, path: Path):
 
 
 def save_icns(master: Image.Image, path: Path):
+    import io
     import struct
     entries = [
-        (b"icp4", 16), (b"icp5", 32), (b"ic11", 32), (b"ic12", 64),
-        (b"ic07", 128), (b"ic08", 256), (b"ic09", 512),
+        (b"icp4", 16), (b"icp5", 32), (b"icp6", 64), (b"ic11", 32), (b"ic12", 64),
+        (b"ic07", 128), (b"ic08", 256), (b"ic09", 512), (b"ic10", 1024),
     ]
     chunks = []
     for code, size in entries:
-        import io
         buf = io.BytesIO()
         master.resize((size, size), Image.LANCZOS).save(buf, "PNG")
         data = buf.getvalue()
@@ -126,8 +61,8 @@ def save_icns(master: Image.Image, path: Path):
 
 
 def main():
-    master = build_master()
-    master.save(TAURI_ICONS / "icon.png", "PNG")
+    master = load_master()
+    save_png(master, TAURI_ICONS / "icon.png", 1024)
     save_png(master, TAURI_ICONS / "32x32.png", 32)
     save_png(master, TAURI_ICONS / "128x128.png", 128)
     save_png(master, TAURI_ICONS / "128x128@2x.png", 256)
@@ -143,6 +78,7 @@ def main():
     save_png(master, TAURI_ICONS / "StoreLogo.png", 50)
     save_ico(master, TAURI_ICONS / "icon.ico")
     save_icns(master, TAURI_ICONS / "icon.icns")
+    save_png(master, PUBLIC_ICONS / "logo-mark.png", 256)
     save_png(master, PUBLIC_ICONS / "icon-192.png", 192)
     save_png(master, PUBLIC_ICONS / "icon-512.png", 512)
     save_png(master, PUBLIC_ICONS / "favicon.png", 64)
@@ -151,7 +87,7 @@ def main():
         ext_dir.mkdir(parents=True, exist_ok=True)
         for size in (16, 32, 48, 128):
             save_png(master, ext_dir / f"icon{size}.png", size)
-    print("icons written")
+    print("icons written from", SOURCE)
 
 
 if __name__ == "__main__":

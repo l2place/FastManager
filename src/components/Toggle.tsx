@@ -16,7 +16,7 @@ export function Toggle({ checked, onChange, disabled, label }: ToggleProps) {
       aria-label={label}
       disabled={disabled}
       data-on={checked}
-      className={cn("toggle", disabled && "opacity-40 pointer-events-none")}
+      className={cn("toggle", disabled && "pointer-events-none opacity-40")}
       onClick={() => onChange(!checked)}
     />
   );
@@ -31,12 +31,12 @@ interface SettingRowProps {
 
 export function SettingRow({ title, description, children, className }: SettingRowProps) {
   return (
-    <div className={cn("flex items-center justify-between gap-6 py-3 border-b border-line last:border-b-0", className)}>
+    <div className={cn("flex items-center justify-between gap-6 border-b border-line py-3 last:border-b-0", className)}>
       <div className="min-w-0">
-        <div className="text-[13px] font-medium text-white">{title}</div>
-        {description && <div className="mt-0.5 text-[11.5px] leading-relaxed text-ink-low">{description}</div>}
+        <div className="text-[13px] font-medium text-ink-hi">{title}</div>
+        {description && <div className="mt-1 text-[10.5px] leading-relaxed text-ink-low">{description}</div>}
       </div>
-      <div className="shrink-0 flex items-center gap-2">{children}</div>
+      <div className="flex shrink-0 items-center gap-2">{children}</div>
     </div>
   );
 }

@@ -25,6 +25,7 @@ import { FileTypeIcon } from "./FileTypeIcon";
 import { FolderField } from "./FolderField";
 import { Modal } from "./Modal";
 import { ProgressBar } from "./ProgressBar";
+import { StatusPill, downloadStatusTone } from "./StatusPill";
 
 const PRIORITIES = [
   { value: 0, label: "High" },
@@ -32,28 +33,10 @@ const PRIORITIES = [
   { value: 2, label: "Low" },
 ];
 
-function statusBadgeClass(status: string): string {
-  switch (status) {
-    case "downloading":
-      return "badge-red";
-    case "queued":
-      return "badge-blue";
-    case "completed":
-      return "badge-green";
-    case "paused":
-    case "stopped":
-      return "badge-amber";
-    case "failed":
-      return "badge-red";
-    default:
-      return "badge-neutral";
-  }
-}
-
 function priorityClass(priority: number): string {
-  if (priority <= 0) return "border-ember/40 bg-ember/10 text-ember-400";
-  if (priority === 1) return "border-line bg-white/[0.03] text-ink-mid hover:text-white";
-  return "border-line bg-white/[0.02] text-ink-low hover:text-white";
+  if (priority <= 0) return "border-accent/35 bg-accent-soft text-accent";
+  if (priority === 1) return "border-line bg-field text-ink-mid hover:border-line-strong hover:text-ink-hi";
+  return "border-line bg-panel text-ink-low hover:border-line-strong hover:text-ink-hi";
 }
 
 interface Props {
@@ -145,11 +128,11 @@ export function DownloadCard({ download: d, selected, selectionMode, onToggleSel
             aria-label={`Select ${d.filename}`}
             onClick={() => onToggleSelect?.(d.id)}
             className={cn(
-              "flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-md border transition-all",
-              selected ? "border-ember bg-ember text-white" : "border-line-strong bg-white/[0.03] text-transparent hover:border-ember/60"
+              "flex h-4 w-4 shrink-0 items-center justify-center rounded-[3px] border transition-colors duration-150",
+              selected ? "border-accent bg-accent text-white" : "border-line-strong bg-field text-transparent hover:border-accent/60"
             )}
           >
-            <Check size={12} strokeWidth={3} />
+            <Check size={11} strokeWidth={2.5} />
           </button>
         )}
 
@@ -165,24 +148,24 @@ export function DownloadCard({ download: d, selected, selectionMode, onToggleSel
           <div className="flex items-center gap-2">
             <button
               type="button"
-              className="truncate text-left text-[13px] font-semibold text-white transition-colors hover:text-ember-400"
+              className="truncate text-left text-[13px] font-medium text-ink-hi transition-colors duration-150 hover:text-accent"
               onClick={() => openDetail(d.id, "details")}
               title={d.filename}
             >
               {d.filename}
             </button>
-            <span className={cn("badge shrink-0", statusBadgeClass(d.status))}>{statusLabel(d.status)}</span>
+            <StatusPill tone={downloadStatusTone(d.status)}>{statusLabel(d.status)}</StatusPill>
           </div>
 
           <div className="mt-1.5 flex items-center gap-3">
             <ProgressBar value={progress} status={d.status} className="flex-1" />
-            <span className="w-[42px] shrink-0 text-right font-mono text-[11px] text-ink-mid tabular-nums">
+            <span className="w-[46px] shrink-0 text-right font-mono text-[10.5px] text-ink-mid tabular-nums">
               {d.totalSize ? `${progress.toFixed(progress >= 100 ? 0 : 1)}%` : completed ? "100%" : "—"}
             </span>
           </div>
 
-          <div className="mt-1 flex flex-wrap items-center gap-x-2 text-[11.5px] text-ink-low">
-            <span className="font-mono text-ink-mid tabular-nums">
+          <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 font-mono text-[10.5px] text-ink-low">
+            <span className="text-ink-mid tabular-nums">
               {formatBytes(d.downloaded)}
               {d.totalSize ? ` / ${formatBytes(d.totalSize)}` : ""}
             </span>
@@ -191,7 +174,7 @@ export function DownloadCard({ download: d, selected, selectionMode, onToggleSel
             {active && (
               <>
                 <span className="text-ink-faint">·</span>
-                <span className="font-mono text-ember-400 tabular-nums">{formatSpeed(d.speed)}</span>
+                <span className="text-accent tabular-nums">{formatSpeed(d.speed)}</span>
                 {eta !== null && (
                   <>
                     <span className="text-ink-faint">·</span>
@@ -203,11 +186,11 @@ export function DownloadCard({ download: d, selected, selectionMode, onToggleSel
             {d.speedLimit && d.speedLimit > 0 && (
               <>
                 <span className="text-ink-faint">·</span>
-                <span className="inline-flex items-center gap-1"><Gauge size={11} /> {Math.round(d.speedLimit / 1024)} KB/s</span>
+                <span className="inline-flex items-center gap-1"><Gauge size={11} strokeWidth={1.5} /> {Math.round(d.speedLimit / 1024)} KB/s</span>
               </>
             )}
             {d.status === "failed" && d.error && (
-              <span className="max-w-[360px] truncate text-ember-400" title={d.error}>· {d.error}</span>
+              <span className="max-w-[360px] truncate text-error" title={d.error}>· {d.error}</span>
             )}
           </div>
         </div>
@@ -222,14 +205,14 @@ export function DownloadCard({ download: d, selected, selectionMode, onToggleSel
                 type="button"
                 onClick={toggle}
                 className={cn(
-                  "inline-flex h-9 items-center gap-1.5 rounded-xl border px-2.5 text-[11.5px] font-semibold transition-colors",
+                  "inline-flex h-8 items-center gap-1.5 rounded-[3px] border px-2 text-[12px] font-medium transition-colors duration-150",
                   priorityClass(d.priority),
-                  open && "bg-white/[0.08]"
+                  open && "bg-field-hover text-ink-hi"
                 )}
                 title="Download priority"
                 aria-label={`Priority: ${priorityLabel(d.priority)}`}
               >
-                <Flag size={13} />
+                <Flag size={12} strokeWidth={1.5} />
                 {priorityLabel(d.priority)}
               </button>
             )}
@@ -247,8 +230,8 @@ export function DownloadCard({ download: d, selected, selectionMode, onToggleSel
                       setPriority(p.value);
                     }}
                   >
-                    <span className={cn("flex h-3.5 w-3.5 items-center justify-center", d.priority === p.value ? "text-ember-400" : "text-transparent")}>
-                      <Check size={13} strokeWidth={3} />
+                    <span className={cn("flex h-3.5 w-3.5 items-center justify-center", d.priority === p.value ? "text-accent" : "text-transparent")}>
+                      <Check size={12} strokeWidth={2.5} />
                     </span>
                     {p.label}
                   </button>
@@ -260,18 +243,18 @@ export function DownloadCard({ download: d, selected, selectionMode, onToggleSel
           <button
             type="button"
             className={cn(
-              "flex h-9 w-9 items-center justify-center rounded-xl border transition-all active:scale-95",
+              "flex h-8 w-8 items-center justify-center rounded-[3px] border transition-colors duration-150",
               active
-                ? "border-ember/35 bg-ember/10 text-ember-400 hover:bg-ember/20"
+                ? "border-accent/35 bg-accent-soft text-accent hover:bg-accent/15"
                 : completed
-                  ? "border-line bg-white/[0.03] text-ink-mid hover:border-line-strong hover:text-white"
-                  : "border-line bg-white/[0.03] text-white hover:border-ember/40 hover:bg-ember/10 hover:text-ember-400"
+                  ? "border-line bg-field text-ink-mid hover:border-line-strong hover:bg-field-hover hover:text-ink-hi"
+                  : "border-line bg-field text-ink-hi hover:border-accent/40 hover:bg-accent-soft hover:text-accent"
             )}
             onClick={primaryAction}
             title={active ? "Pause" : completed ? "Open folder" : "Resume"}
             aria-label={active ? "Pause download" : completed ? "Open folder" : "Resume download"}
           >
-            {active ? <CirclePause size={17} /> : completed ? <FolderOpen size={16.5} /> : <CirclePlay size={17} />}
+            {active ? <CirclePause size={16} strokeWidth={1.5} /> : completed ? <FolderOpen size={15} strokeWidth={1.5} /> : <CirclePlay size={16} strokeWidth={1.5} />}
           </button>
 
           <Dropdown
@@ -279,12 +262,15 @@ export function DownloadCard({ download: d, selected, selectionMode, onToggleSel
             button={(toggle, open) => (
               <button
                 type="button"
-                className={cn("icon-btn h-9 w-9 rounded-xl border border-line bg-white/[0.03]", open && "bg-white/[0.08] text-white")}
+                className={cn(
+                  "icon-btn h-8 w-8 rounded-[3px] border border-line bg-field",
+                  open && "bg-field-hover text-ink-hi"
+                )}
                 onClick={toggle}
                 aria-label={`More actions for ${d.filename}`}
                 title="More"
               >
-                <MoreVertical size={16.5} />
+                <MoreVertical size={15} strokeWidth={1.5} />
               </button>
             )}
           >
@@ -353,7 +339,7 @@ export function DownloadCard({ download: d, selected, selectionMode, onToggleSel
         onClose={() => setDialog(null)}
         title="Rename file"
         subtitle={active ? "Pause the download first." : undefined}
-        icon={<Pencil size={18} />}
+        icon={<Pencil size={16} strokeWidth={1.5} />}
         widthClass="max-w-md"
         footer={
           <>
@@ -370,7 +356,7 @@ export function DownloadCard({ download: d, selected, selectionMode, onToggleSel
         open={dialog === "move"}
         onClose={() => setDialog(null)}
         title="Change folder"
-        icon={<FolderOpen size={18} />}
+        icon={<FolderOpen size={16} strokeWidth={1.5} />}
         widthClass="max-w-lg"
         footer={
           <>
@@ -387,7 +373,7 @@ export function DownloadCard({ download: d, selected, selectionMode, onToggleSel
         onClose={() => setDialog(null)}
         title="Speed limit"
         subtitle="Applies to this download only. 0 = unlimited."
-        icon={<Gauge size={18} />}
+        icon={<Gauge size={16} strokeWidth={1.5} />}
         widthClass="max-w-md"
         footer={
           <>

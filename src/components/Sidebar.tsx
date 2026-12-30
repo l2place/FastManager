@@ -58,20 +58,18 @@ export function Sidebar() {
   };
 
   return (
-    <aside className="relative z-20 flex h-full w-[220px] shrink-0 flex-col border-r border-line bg-noir-900/70 backdrop-blur-xl">
-      <div className="flex h-16 shrink-0 items-center px-4 drag-region">
-        <div className="no-drag">
-          <Logo size={30} />
-        </div>
+    <aside className="relative z-20 flex h-full w-[220px] shrink-0 flex-col border-r border-line bg-panel">
+      <div className="flex h-[54px] shrink-0 items-center px-4">
+        <Logo size={28} subline={false} />
       </div>
 
       <div className="px-3 pb-2">
-        <button type="button" className="btn-primary w-full justify-center py-2.5" onClick={() => openAdd("direct")}>
-          <Plus size={16} strokeWidth={2.6} /> Add Download
+        <button type="button" className="btn-primary h-9 w-full justify-center px-3" onClick={() => openAdd("direct")}>
+          <Plus size={15} strokeWidth={1.5} /> Add Download
         </button>
       </div>
 
-      <nav className="flex-1 overflow-y-auto px-3 pt-2" aria-label="Main navigation">
+      <nav className="flex-1 overflow-y-auto px-3 pt-3" aria-label="Main navigation">
         <div className="space-y-1">
           {nav.map((item) => (
             <button
@@ -81,7 +79,7 @@ export function Sidebar() {
               data-active={isActive(view, item.view)}
               onClick={() => setView(item.view)}
             >
-              <item.icon size={17} strokeWidth={1.9} />
+              <item.icon size={15} strokeWidth={1.5} />
               {item.label}
               {countFor(item.id) > 0 && <span className="nav-count">{countFor(item.id)}</span>}
             </button>
@@ -96,7 +94,7 @@ export function Sidebar() {
           data-active={view.kind === "settings"}
           onClick={() => setView({ kind: "settings" })}
         >
-          <SettingsIcon size={17} strokeWidth={1.9} />
+          <SettingsIcon size={15} strokeWidth={1.5} />
           Settings
         </button>
       </div>

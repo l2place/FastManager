@@ -216,22 +216,21 @@ export function AddDownloadModal() {
       open={open}
       onClose={close}
       title="Add download"
-      icon={<CloudDownload size={18} />}
+      icon={<CloudDownload size={16} strokeWidth={1.5} />}
+      iconTone="accent"
       widthClass="max-w-[620px]"
       bodyClass="px-5 py-4"
     >
-      <div className="mb-4 flex gap-1 rounded-xl border border-line bg-noir-900/60 p-1">
+      <div className="segmented mb-4 flex w-full">
         {TABS.map((t) => (
           <button
             key={t.id}
             type="button"
-            className={cn(
-              "flex flex-1 items-center justify-center gap-2 rounded-lg px-3 py-2 text-[12.5px] font-semibold transition-all",
-              tab === t.id ? "bg-ember/15 text-white shadow-[inset_0_0_0_1px_rgba(239,35,60,0.3)]" : "text-ink-mid hover:text-white"
-            )}
+            className="flex-1 justify-center"
+            data-active={tab === t.id}
             onClick={() => setTab(t.id)}
           >
-            <t.icon size={15} />
+            <t.icon size={14} strokeWidth={1.5} />
             {t.label}
           </button>
         ))}
@@ -243,11 +242,11 @@ export function AddDownloadModal() {
           <div>
             <label className="label" htmlFor="add-url">Download link</label>
             <div className="relative">
-              <Link2 size={15} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-ink-low" />
+              <Link2 size={14} strokeWidth={1.5} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-ink-low" />
               <input
                 id="add-url"
                 ref={urlRef}
-                className="input pl-10 font-mono text-[12.5px]"
+                className="input h-9 pl-9 font-mono"
                 placeholder="https://example.com/file.zip"
                 value={url}
                 onChange={(e) => setUrl(e.target.value)}
@@ -258,9 +257,9 @@ export function AddDownloadModal() {
               />
             </div>
             {dup && (
-              <div className="mt-2 flex items-center justify-between gap-3 rounded-lg border border-amber-400/25 bg-amber-400/[0.08] px-3 py-2 text-[11.5px] text-amber-300">
+              <div className="notice-warn mt-2 flex items-center justify-between gap-3">
                 <span>Already in your list ({dup.status}).</span>
-                <button type="button" className="shrink-0 font-semibold underline underline-offset-2" onClick={() => { close(); setView({ kind: "downloads", filter: "all" }); }}>
+                <button type="button" className="shrink-0 font-medium underline underline-offset-2" onClick={() => { close(); setView({ kind: "downloads", filter: "all" }); }}>
                   Show
                 </button>
               </div>
@@ -276,15 +275,15 @@ export function AddDownloadModal() {
             hint="Empty = default folder, sorted by file type if enabled."
           />
 
-          <button type="button" className="flex items-center gap-1.5 text-[12px] font-medium text-ink-mid hover:text-white" onClick={() => setShowOptions((v) => !v)}>
-            <ChevronDown size={14} className={cn("transition-transform", showOptions && "rotate-180")} />
+          <button type="button" className="flex items-center gap-1.5 text-[12.5px] font-medium text-ink-mid transition-colors duration-150 hover:text-ink-hi" onClick={() => setShowOptions((v) => !v)}>
+            <ChevronDown size={13} strokeWidth={1.5} className={cn("transition-transform duration-150", showOptions && "rotate-180")} />
             Priority &amp; options
           </button>
           {showOptions && (
-            <div className="grid grid-cols-2 gap-3 rounded-xl border border-line bg-white/[0.02] p-3.5 sm:grid-cols-4">
+            <div className="grid grid-cols-2 gap-3 rounded-[3px] border border-line bg-raised p-3 sm:grid-cols-4">
               <div>
                 <label className="label" htmlFor="add-priority">Priority</label>
-                <select id="add-priority" className="select h-9 py-0 text-[12px]" value={priority} onChange={(e) => setPriority(e.target.value)}>
+                <select id="add-priority" className="select h-8 py-0" value={priority} onChange={(e) => setPriority(e.target.value)}>
                   <option value="0">High</option>
                   <option value="1">Normal</option>
                   <option value="2">Low</option>
@@ -292,31 +291,31 @@ export function AddDownloadModal() {
               </div>
               <div>
                 <label className="label" htmlFor="add-conn">Connections</label>
-                <input id="add-conn" type="number" min={1} max={32} className="input h-9 py-0 font-mono text-[12px]" value={connections} onChange={(e) => setConnections(e.target.value)} />
+                <input id="add-conn" type="number" min={1} max={32} className="input h-8 py-0 font-mono" value={connections} onChange={(e) => setConnections(e.target.value)} />
               </div>
               <div>
                 <label className="label" htmlFor="add-limit">Speed limit</label>
-                <input id="add-limit" type="number" min={0} className="input h-9 py-0 font-mono text-[12px]" placeholder="KB/s" value={speedLimit} onChange={(e) => setSpeedLimit(e.target.value)} />
+                <input id="add-limit" type="number" min={0} className="input h-8 py-0 font-mono" placeholder="KB/s" value={speedLimit} onChange={(e) => setSpeedLimit(e.target.value)} />
               </div>
               <div>
                 <label className="label" htmlFor="add-name">File name</label>
-                <input id="add-name" className="input h-9 py-0 text-[12px]" placeholder="Auto" value={filename} onChange={(e) => setFilename(e.target.value)} spellCheck={false} />
+                <input id="add-name" className="input h-8 py-0" placeholder="Auto" value={filename} onChange={(e) => setFilename(e.target.value)} spellCheck={false} />
               </div>
               <div className="col-span-2 sm:col-span-4">
                 <label className="label" htmlFor="add-checksum">SHA-256 checksum (optional)</label>
-                <input id="add-checksum" className="input h-9 py-0 font-mono text-[12px]" placeholder="64 hex characters" value={checksum} onChange={(e) => setChecksum(e.target.value)} spellCheck={false} />
+                <input id="add-checksum" className="input h-8 py-0 font-mono" placeholder="64 hex characters" value={checksum} onChange={(e) => setChecksum(e.target.value)} spellCheck={false} />
               </div>
             </div>
           )}
 
-          {error && <div className="rounded-xl border border-ember/30 bg-ember/10 px-3.5 py-2.5 text-[12px] text-ember-400">{error}</div>}
+          {error && <div className="notice-error">{error}</div>}
 
           <div className="flex justify-end gap-2 pt-1">
             <button type="button" className="btn-secondary" onClick={close}>Cancel</button>
-            <button type="button" className="btn-primary px-5" onClick={submitDirect} disabled={busy}>
-              {busy ? <Loader2 size={15} className="animate-spin" /> : <CloudDownload size={15} />}
+            <button type="button" className="btn-primary px-4" onClick={submitDirect} disabled={busy}>
+              {busy ? <Loader2 size={14} className="animate-spin" /> : <CloudDownload size={14} strokeWidth={1.5} />}
               {busy ? "Checking link…" : "Download"}
-              {!busy && <ArrowRight size={14} />}
+              {!busy && <ArrowRight size={13} strokeWidth={1.5} />}
             </button>
           </div>
         </div>
@@ -329,7 +328,7 @@ export function AddDownloadModal() {
             <label className="label" htmlFor="add-magnet">Magnet link</label>
             <textarea
               id="add-magnet"
-              className="textarea min-h-[86px] resize-none font-mono text-[12px]"
+              className="textarea min-h-[86px] resize-none font-mono"
               placeholder="magnet:?xt=urn:btih:…"
               value={magnet}
               onChange={(e) => {
@@ -342,23 +341,23 @@ export function AddDownloadModal() {
 
           <div className="flex items-center gap-3">
             <div className="h-px flex-1 bg-line" />
-            <span className="text-[11px] text-ink-low">or</span>
+            <span className="text-[10.5px] text-ink-low">or</span>
             <div className="h-px flex-1 bg-line" />
           </div>
 
           <div className="flex items-center gap-3">
             <button type="button" className="btn-secondary btn-sm shrink-0" onClick={browseTorrent}>
-              <FileUp size={14} /> Choose .torrent file
+              <FileUp size={13} strokeWidth={1.5} /> Choose .torrent file
             </button>
             {torrentFile ? (
-              <div className="flex min-w-0 flex-1 items-center gap-2 rounded-lg border border-ember/25 bg-ember/[0.07] px-2.5 py-1.5">
-                <span className="truncate font-mono text-[11.5px] text-white">{torrentFile}</span>
-                <button type="button" className="ml-auto shrink-0 text-ink-low hover:text-white" onClick={() => setTorrentFile(null)} aria-label="Clear file">
-                  <X size={13} />
+              <div className="flex min-w-0 flex-1 items-center gap-2 rounded-[3px] border border-accent/30 bg-accent-soft px-2.5 py-1.5">
+                <span className="truncate font-mono text-[11px] text-ink-hi">{torrentFile}</span>
+                <button type="button" className="icon-btn h-6 w-6 shrink-0 text-ink-low" onClick={() => setTorrentFile(null)} aria-label="Clear file">
+                  <X size={12} strokeWidth={1.5} />
                 </button>
               </div>
             ) : (
-              <span className="text-[11.5px] text-ink-low">No file chosen</span>
+              <span className="text-[11px] text-ink-low">No file chosen</span>
             )}
           </div>
 
@@ -369,17 +368,17 @@ export function AddDownloadModal() {
             onChange={setTorrentDest}
             placeholder={settings?.defaultTorrentDir ?? ""}
           />
-          <label className="flex items-center gap-2.5 text-[12px] text-ink-mid">
+          <label className="flex items-center gap-2.5 text-[12.5px] text-ink-mid">
             <Toggle checked={startPaused} onChange={setStartPaused} label="Start paused" />
             Start paused so I can pick files first
           </label>
 
-          {error && <div className="rounded-xl border border-ember/30 bg-ember/10 px-3.5 py-2.5 text-[12px] text-ember-400">{error}</div>}
+          {error && <div className="notice-error">{error}</div>}
 
           <div className="flex justify-end gap-2 pt-1">
             <button type="button" className="btn-secondary" onClick={close}>Cancel</button>
-            <button type="button" className="btn-primary px-5" onClick={submitTorrent} disabled={busy}>
-              {busy ? <Loader2 size={15} className="animate-spin" /> : <Magnet size={15} />}
+            <button type="button" className="btn-primary px-4" onClick={submitTorrent} disabled={busy}>
+              {busy ? <Loader2 size={14} className="animate-spin" /> : <Magnet size={14} strokeWidth={1.5} />}
               {busy ? "Adding…" : "Add torrent"}
             </button>
           </div>
@@ -393,10 +392,10 @@ export function AddDownloadModal() {
             <label className="label" htmlFor="add-site">Website page</label>
             <div className="flex gap-2">
               <div className="relative flex-1">
-                <Globe size={15} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-ink-low" />
+                <Globe size={14} strokeWidth={1.5} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-ink-low" />
                 <input
                   id="add-site"
-                  className="input pl-10 font-mono text-[12.5px]"
+                  className="input h-9 pl-9 font-mono"
                   placeholder="https://example.com/downloads"
                   value={siteUrl}
                   onChange={(e) => setSiteUrl(e.target.value)}
@@ -406,14 +405,14 @@ export function AddDownloadModal() {
                   spellCheck={false}
                 />
               </div>
-              <button type="button" className="btn-secondary shrink-0 px-4" onClick={runExtract} disabled={extracting}>
-                {extracting ? <Loader2 size={15} className="animate-spin" /> : <Search size={15} />}
+              <button type="button" className="btn-secondary shrink-0 px-3" onClick={runExtract} disabled={extracting}>
+                {extracting ? <Loader2 size={14} className="animate-spin" /> : <Search size={14} strokeWidth={1.5} />}
                 {extracting ? "Scanning…" : "Find files"}
               </button>
             </div>
           </div>
 
-          {siteError && <div className="rounded-xl border border-ember/30 bg-ember/10 px-3.5 py-2.5 text-[12px] text-ember-400">{siteError}</div>}
+          {siteError && <div className="notice-error">{siteError}</div>}
 
           {extracting && (
             <div className="space-y-2">
@@ -424,9 +423,9 @@ export function AddDownloadModal() {
           )}
 
           {result && result.links.length > 0 && (
-            <div className="overflow-hidden rounded-xl border border-line">
-              <div className="flex items-center justify-between gap-3 border-b border-line bg-white/[0.03] px-3.5 py-2">
-                <span className="truncate text-[12px] font-semibold text-white">{result.links.length} files found</span>
+            <div className="overflow-hidden rounded-[3px] border border-line">
+              <div className="flex items-center justify-between gap-3 border-b border-line bg-field px-3 py-2">
+                <span className="truncate text-[11px] font-medium uppercase tracking-[0.08em] text-ink-low">{result.links.length} files found</span>
                 <button
                   type="button"
                   className="btn-ghost btn-sm"
@@ -450,16 +449,16 @@ export function AddDownloadModal() {
                           return next;
                         })
                       }
-                      className="flex w-full items-center gap-3 border-b border-line/60 px-3.5 py-2 text-left last:border-b-0 hover:bg-white/[0.04]"
+                      className="flex w-full items-center gap-3 border-b border-line px-3 py-2 text-left transition-colors duration-150 last:border-b-0 hover:bg-field"
                     >
-                      <span className={cn("flex h-[17px] w-[17px] shrink-0 items-center justify-center rounded-md border", checked ? "border-ember bg-ember text-white" : "border-line-strong text-transparent")}>
-                        <Check size={11} strokeWidth={3} />
+                      <span className={cn("flex h-4 w-4 shrink-0 items-center justify-center rounded-[3px] border transition-colors duration-150", checked ? "border-accent bg-accent text-white" : "border-line-strong text-transparent")}>
+                        <Check size={11} strokeWidth={2.5} />
                       </span>
                       <FileTypeIcon category={link.category} filename={link.filename} size={28} />
                       <div className="min-w-0 flex-1">
-                        <div className="truncate text-[12px] font-medium text-white">{link.filename}</div>
+                        <div className="truncate text-[13px] font-medium text-ink-hi">{link.filename}</div>
                       </div>
-                      <span className="shrink-0 font-mono text-[11px] text-ink-mid tabular-nums">{link.size ? formatBytes(link.size) : "—"}</span>
+                      <span className="shrink-0 font-mono text-[10.5px] text-ink-mid tabular-nums">{link.size ? formatBytes(link.size) : "—"}</span>
                     </button>
                   );
                 })}
@@ -472,8 +471,8 @@ export function AddDownloadModal() {
               <FolderField id="add-site-dest" label="Save to (optional)" value={siteDest} onChange={setSiteDest} placeholder={settings?.defaultDownloadDir ?? ""} />
               <div className="flex justify-end gap-2 pt-1">
                 <button type="button" className="btn-secondary" onClick={close}>Cancel</button>
-                <button type="button" className="btn-primary px-5" onClick={submitSite} disabled={siteBusy || picked.size === 0}>
-                  {siteBusy ? <Loader2 size={15} className="animate-spin" /> : <CloudDownload size={15} />}
+                <button type="button" className="btn-primary px-4" onClick={submitSite} disabled={siteBusy || picked.size === 0}>
+                  {siteBusy ? <Loader2 size={14} className="animate-spin" /> : <CloudDownload size={14} strokeWidth={1.5} />}
                   {siteBusy ? "Adding…" : `Download selected (${picked.size})`}
                 </button>
               </div>

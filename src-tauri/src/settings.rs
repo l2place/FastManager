@@ -8,6 +8,22 @@ use std::path::PathBuf;
 const SETTINGS_KEY: &str = "settings";
 const PROXY_PASSWORD_KEY: &str = "proxy_password_protected";
 
+pub const DEFAULT_ACCENT: &str = "#5865F2";
+/// Old Ember Noir defaults. Configs that still hold one boot on Blurple instead.
+const LEGACY_ACCENTS: [&str; 4] = ["#EF233C", "#E11D48", "#DC2626", "#FF2D55"];
+
+fn normalize_accent(value: &str) -> String {
+    let upper = value.trim().to_ascii_uppercase();
+    let valid = upper.len() == 7
+        && upper.starts_with('#')
+        && upper[1..].chars().all(|c| c.is_ascii_hexdigit());
+    if !valid || LEGACY_ACCENTS.contains(&upper.as_str()) {
+        DEFAULT_ACCENT.to_string()
+    } else {
+        upper
+    }
+}
+
 pub fn default_download_dir() -> String {
     let base = dirs::download_dir()
         .or_else(|| dirs::home_dir().map(|h| h.join("Downloads")))
@@ -153,10 +169,10 @@ impl Default for Settings {
             browser_port: 17777,
             browser_token: generate_token(),
 
-            theme: "red-noir".into(),
-            accent_color: "#EF233C".into(),
+            theme: "workbench".into(),
+            accent_color: DEFAULT_ACCENT.into(),
             animations: true,
-            particles: true,
+            particles: false,
             layout_density: "comfortable".into(),
 
             log_level: "info".into(),
@@ -226,12 +242,11 @@ impl Settings {
         }
         self.browser_supported_extensions = exts;
 
-        if self.theme.trim().is_empty() {
-            self.theme = "red-noir".into();
+        if self.theme.trim().is_empty() || self.theme == "red-noir" {
+            self.theme = "workbench".into();
         }
-        if self.accent_color.len() != 7 || !self.accent_color.starts_with('#') {
-            self.accent_color = "#EF233C".into();
-        }
+        self.particles = false;
+        self.accent_color = normalize_accent(&self.accent_color);
         if !matches!(self.layout_density.as_str(), "comfortable" | "compact") {
             self.layout_density = "comfortable".into();
         }
@@ -326,4 +341,49 @@ pub async fn save_settings(db: &SqlitePool, settings: &Settings) -> AppResult<()
     .await?;
     tx.commit().await?;
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn default_accent_is_blurple() {
+        assert_eq!(Settings::default().accent_color, "#5865F2");
+    }
+
+    #[test]
+    fn legacy_ember_accents_migrate_to_blurple() {
+        for legacy in ["#EF233C", "#E11D48", "#DC2626", "#FF2D55", "#ef233c"] {
+            let mut settings = Settings::default();
+            settings.accent_color = legacy.into();
+            settings.normalize();
+            assert_eq!(settings.accent_color, "#5865F2");
+        }
+    }
+
+    #[test]
+    fn custom_accents_stay_respected() {
+        let mut settings = Settings::default();
+        settings.accent_color = "#22d3ee".into();
+        settings.normalize();
+        assert_eq!(settings.accent_color, "#22D3EE");
+    }
+
+    #[test]
+    fn legacy_theme_and_particles_are_cleared() {
+        let mut settings = Settings::default();
+        settings.theme = "red-noir".into();
+        settings.particles = true;
+        settings.normalize();
+        assert_eq!(settings.theme, "workbench");
+        assert!(!settings.particles);
+    }
+
+    #[test]
+    fn invalid_accents_fall_back_to_blurple() {
+        for bad in ["", "blue", "#12345", "#GGGGGG"] {
+            assert_eq!(normalize_accent(bad), "#5865F2");
+        }
+    }
 }

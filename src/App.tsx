@@ -1,12 +1,12 @@
 import { AlertTriangle, RefreshCw } from "lucide-react";
 import { useEffect } from "react";
 import { AddDownloadModal } from "./components/AddDownloadModal";
-import { Atmosphere } from "./components/Background";
 import { ConfirmDialog } from "./components/ConfirmDialog";
 import { DownloadDetailModal } from "./components/DownloadDetailModal";
 import { LogoMark } from "./components/Logo";
 import { ShutdownPrompt } from "./components/ShutdownPrompt";
 import { Sidebar } from "./components/Sidebar";
+import { Titlebar } from "./components/Titlebar";
 import { Toasts } from "./components/Toasts";
 import { Topbar } from "./components/Topbar";
 import { TorrentDetailModal } from "./components/TorrentDetailModal";
@@ -49,24 +49,24 @@ function Page() {
 
 function Splash() {
   return (
-    <div className="relative z-10 flex h-full w-full flex-col items-center justify-center gap-4">
-      <LogoMark size={72} className="animate-pulse-soft" />
-      <div className="text-[12px] text-ink-low">Opening FastManager…</div>
+    <div className="flex h-full w-full flex-col items-center justify-center gap-4">
+      <LogoMark size={64} className="animate-pulse-soft" />
+      <div className="text-[11px] text-ink-low">Opening FastManager…</div>
     </div>
   );
 }
 
 function FatalScreen({ message, onRetry }: { message: string; onRetry: () => void }) {
   return (
-    <div className="relative z-10 flex h-full w-full items-center justify-center p-6">
-      <div className="card max-w-md p-6 text-center">
-        <div className="mx-auto mb-3 flex h-11 w-11 items-center justify-center rounded-xl border border-ember/30 bg-ember/10 text-ember-400">
-          <AlertTriangle size={20} />
+    <div className="flex h-full w-full items-center justify-center p-6">
+      <div className="card w-full max-w-md p-5 text-center">
+        <div className="mx-auto mb-3.5 flex h-10 w-10 items-center justify-center rounded-[3px] border border-error/40 bg-error/[0.08] text-error">
+          <AlertTriangle size={16} strokeWidth={1.5} />
         </div>
-        <div className="font-display text-[17px] font-bold text-white">FastManager could not reach its backend</div>
-        <p className="mt-2 break-words text-[12.5px] leading-relaxed text-ink-mid">{message}</p>
+        <div className="font-mono text-[15px] font-bold leading-tight text-ink-hi">FastManager could not reach its backend</div>
+        <p className="mt-2 break-words text-[11.5px] leading-relaxed text-ink-mid">{message}</p>
         <button type="button" className="btn-primary mx-auto mt-4" onClick={onRetry}>
-          <RefreshCw size={14} /> Try again
+          <RefreshCw size={13} strokeWidth={1.5} /> Try again
         </button>
       </div>
     </div>
@@ -90,20 +90,24 @@ export default function App() {
   };
 
   return (
-    <div className="relative h-full w-full overflow-hidden bg-noir-950 text-white">
-      <Atmosphere />
+    <div className="flex h-full w-full flex-col overflow-hidden bg-black text-ink-hi">
+      <Titlebar />
 
       {!ready ? (
-        <Splash />
+        <div className="relative min-h-0 flex-1 overflow-hidden">
+          <Splash />
+        </div>
       ) : backendError || fatal ? (
-        <FatalScreen message={backendError ?? fatal ?? "Unknown error"} onRetry={retry} />
+        <div className="relative min-h-0 flex-1 overflow-hidden">
+          <FatalScreen message={backendError ?? fatal ?? "Unknown error"} onRetry={retry} />
+        </div>
       ) : (
-        <div className="relative z-10 flex h-full w-full overflow-hidden">
+        <div className="relative flex min-h-0 flex-1 overflow-hidden">
           <Sidebar />
           <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
             <Topbar />
-            <main className="relative flex-1 overflow-y-auto">
-              <div className="mx-auto w-full max-w-[1180px] px-5 py-6 lg:px-8">
+            <main className="relative flex-1 overflow-y-auto bg-black">
+              <div className="mx-auto w-full max-w-[1180px] px-5 py-5 lg:px-7">
                 <Page />
               </div>
             </main>

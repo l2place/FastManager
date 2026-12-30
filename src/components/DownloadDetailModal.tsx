@@ -17,20 +17,13 @@ import type { HistoryEvent } from "../types";
 import { FileTypeIcon } from "./FileTypeIcon";
 import { Modal } from "./Modal";
 import { ProgressBar } from "./ProgressBar";
-
-function eventClass(event: string): string {
-  if (event.includes("fail") || event === "error") return "badge-red";
-  if (event === "completed" || event === "verified" || event === "extracted") return "badge-green";
-  if (event === "paused" || event === "stopped") return "badge-amber";
-  if (event === "added" || event === "restarted" || event === "resumed") return "badge-blue";
-  return "badge-neutral";
-}
+import { StatusPill, downloadStatusTone, eventTone } from "./StatusPill";
 
 function InfoRow({ label, children, mono }: { label: string; children: React.ReactNode; mono?: boolean }) {
   return (
-    <div className="flex flex-col gap-0.5 border-b border-line/70 py-2.5 last:border-b-0 sm:flex-row sm:gap-4">
-      <div className="w-[130px] shrink-0 text-[11.5px] text-ink-low">{label}</div>
-      <div className={cn("min-w-0 flex-1 break-all text-[12px] text-white selectable", mono && "font-mono text-[11.5px]")}>{children}</div>
+    <div className="flex flex-col gap-1 border-b border-line py-2.5 last:border-b-0 sm:flex-row sm:gap-4">
+      <div className="w-[136px] shrink-0 pt-0.5 text-[10.5px] font-medium uppercase leading-none tracking-[0.08em] text-ink-low">{label}</div>
+      <div className={cn("min-w-0 flex-1 break-all text-[12px] text-ink-hi selectable", mono && "font-mono text-[11.5px]")}>{children}</div>
     </div>
   );
 }
@@ -66,7 +59,7 @@ export function DownloadDetailModal() {
   if (!download) {
     return (
       <Modal open onClose={close} title="Download not found" widthClass="max-w-md">
-        <p className="text-[13px] text-ink-mid">This download was removed.</p>
+        <p className="text-[12.5px] text-ink-mid">This download was removed.</p>
       </Modal>
     );
   }
@@ -90,29 +83,35 @@ export function DownloadDetailModal() {
       open
       onClose={close}
       title={d.filename}
-      subtitle={`${hostOf(d.url)} · ${statusLabel(d.status)}`}
-      icon={<FileTypeIcon category={d.category} filename={d.filename} size={30} className="border-0 bg-transparent" />}
+      subtitle={
+        <span className="inline-flex flex-wrap items-center gap-2">
+          <span>{hostOf(d.url)}</span>
+          <StatusPill tone={downloadStatusTone(d.status)}>{statusLabel(d.status)}</StatusPill>
+        </span>
+      }
+      icon={<FileTypeIcon category={d.category} filename={d.filename} size={34} />}
+      iconBare
       widthClass="max-w-2xl"
       footer={
         <div className="flex w-full flex-wrap items-center gap-2">
           {active || d.status === "queued" ? (
             <button type="button" className="btn-primary btn-sm" onClick={() => run(() => api.pauseDownload(d.id), { errorTitle: "Pause failed" })}>
-              <CirclePause size={14} /> Pause
+              <CirclePause size={13} strokeWidth={1.5} /> Pause
             </button>
           ) : d.status !== "completed" ? (
             <button type="button" className="btn-primary btn-sm" onClick={() => run(() => api.resumeDownload(d.id), { errorTitle: "Resume failed" })}>
-              <CirclePlay size={14} /> Resume
+              <CirclePlay size={13} strokeWidth={1.5} /> Resume
             </button>
           ) : (
             <button type="button" className="btn-primary btn-sm" onClick={() => run(() => api.openDownloadFile(d.id), { errorTitle: "Could not open file" })}>
-              <ExternalLink size={14} /> Open file
+              <ExternalLink size={13} strokeWidth={1.5} /> Open file
             </button>
           )}
           <button type="button" className="btn-secondary btn-sm" onClick={() => run(() => api.restartDownload(d.id), { success: "Restarted", errorTitle: "Restart failed" })}>
-            <RotateCcw size={13} /> Restart
+            <RotateCcw size={13} strokeWidth={1.5} /> Restart
           </button>
           <button type="button" className="btn-secondary btn-sm" onClick={() => run(() => api.openContainingFolder(d.id), { errorTitle: "Could not open folder" })}>
-            <FolderOpen size={14} /> Folder
+            <FolderOpen size={13} strokeWidth={1.5} /> Folder
           </button>
           {d.status === "completed" && (
             <button
@@ -142,39 +141,39 @@ export function DownloadDetailModal() {
               })
             }
           >
-            <Trash2 size={14} /> Delete
+            <Trash2 size={13} strokeWidth={1.5} /> Delete
           </button>
         </div>
       }
     >
       <div className="mb-4 flex gap-1.5">
         <button type="button" className="tab" data-active={tab === "details"} onClick={() => openDetail(d.id, "details")}>
-          <span className="inline-flex items-center gap-1.5"><FileSearch size={13} /> Details</span>
+          <FileSearch size={13} strokeWidth={1.5} /> Details
         </button>
         <button type="button" className="tab" data-active={tab === "logs"} onClick={() => openDetail(d.id, "logs")}>
-          <span className="inline-flex items-center gap-1.5"><ScrollText size={13} /> Logs</span>
+          <ScrollText size={13} strokeWidth={1.5} /> Logs
         </button>
       </div>
 
       {tab === "details" ? (
         <div>
-          <div className="mb-4 rounded-xl border border-line bg-white/[0.02] p-3.5">
-            <div className="flex items-center justify-between gap-3 text-[12px] text-ink-mid">
-              <span className="font-mono tabular-nums">
+          <div className="mb-4 rounded-[3px] border border-line bg-raised p-3.5">
+            <div className="flex items-center justify-between gap-3 font-mono text-[11.5px] text-ink-mid">
+              <span className="tabular-nums">
                 {formatBytes(d.downloaded)}{d.totalSize ? ` / ${formatBytes(d.totalSize)}` : ""}
               </span>
-              <span className="font-mono font-semibold text-white tabular-nums">{progress.toFixed(1)}%</span>
+              <span className="font-medium text-ink-hi tabular-nums">{progress.toFixed(1)}%</span>
             </div>
-            <ProgressBar value={progress} status={d.status} className="mt-2" />
-            <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11.5px] text-ink-low">
-              {active && <span className="font-mono text-ember-400">{formatSpeed(d.speed)}</span>}
+            <ProgressBar value={progress} status={d.status} className="mt-2.5" />
+            <div className="mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-[10.5px] text-ink-low">
+              {active && <span className="text-accent">{formatSpeed(d.speed)}</span>}
               {eta !== null && <span>ETA {formatEta(eta)}</span>}
               <span>Priority: {priorityLabel(d.priority)}</span>
               {d.speedLimit && d.speedLimit > 0 && <span>Limit: {Math.round(d.speedLimit / 1024)} KB/s</span>}
               <span>{d.connections} connections</span>
             </div>
             {d.error && (
-              <div className="mt-2.5 rounded-lg border border-ember/30 bg-ember/10 px-3 py-2 text-[11.5px] text-ember-400">{d.error}</div>
+              <div className="notice-error mt-2.5">{d.error}</div>
             )}
           </div>
 
@@ -182,8 +181,8 @@ export function DownloadDetailModal() {
             <InfoRow label="Source link" mono>
               <div className="flex items-start gap-2">
                 <span className="flex-1">{d.url}</span>
-                <button type="button" className="icon-btn h-6 w-6 shrink-0" onClick={() => copy(d.url, "Link")} title="Copy link">
-                  <Copy size={12} />
+                <button type="button" className="icon-btn h-7 w-7 shrink-0" onClick={() => copy(d.url, "Link")} title="Copy link">
+                  <Copy size={12} strokeWidth={1.5} />
                 </button>
               </div>
             </InfoRow>
@@ -205,14 +204,14 @@ export function DownloadDetailModal() {
               ))}
             </div>
           ) : logs.length === 0 ? (
-            <div className="py-10 text-center text-[12.5px] text-ink-low">No log entries yet.</div>
+            <div className="py-10 text-center text-[11.5px] text-ink-low">No log entries yet.</div>
           ) : (
             <div className="space-y-1.5">
               {logs.map((log) => (
-                <div key={log.id} className="flex items-start gap-3 rounded-xl border border-line bg-white/[0.02] px-3 py-2.5">
-                  <span className={cn("badge mt-0.5 shrink-0", eventClass(log.event))}>{log.event}</span>
-                  <div className="min-w-0 flex-1 break-words text-[12px] text-ink-mid selectable">{log.detail ?? "—"}</div>
-                  <span className="shrink-0 font-mono text-[10.5px] text-ink-faint">{formatDate(log.createdAt)}</span>
+                <div key={log.id} className="flex items-start gap-3 rounded-[3px] border border-line bg-raised px-3 py-2.5">
+                  <StatusPill tone={eventTone(log.event)} className="mt-0.5">{log.event}</StatusPill>
+                  <div className="min-w-0 flex-1 break-words text-[11.5px] text-ink-mid selectable">{log.detail ?? "—"}</div>
+                  <span className="shrink-0 font-mono text-[10px] text-ink-low">{formatDate(log.createdAt)}</span>
                 </div>
               ))}
             </div>

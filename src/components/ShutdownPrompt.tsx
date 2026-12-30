@@ -56,26 +56,27 @@ export function ShutdownPrompt() {
       onClose={() => !busy && cancel()}
       title="All downloads finished"
       subtitle={`${prompt.completed} task(s) completed — shut down the computer?`}
-      icon={<Power size={19} />}
+      icon={<Power size={16} strokeWidth={1.5} />}
+      iconTone="warn"
       widthClass="max-w-md"
       footer={
         <>
           <button type="button" className="btn-secondary" onClick={cancel} disabled={busy}>
-            <X size={14} /> Keep running
+            <X size={13} strokeWidth={1.5} /> Keep running
           </button>
           <button type="button" className="btn-primary" onClick={confirm} disabled={busy || remaining <= 0}>
-            <Power size={14} /> {busy ? "Scheduling…" : "Shut down"}
+            <Power size={13} strokeWidth={1.5} /> {busy ? "Scheduling…" : "Shut down"}
           </button>
         </>
       }
     >
-      <p className="text-[13px] leading-relaxed text-ink-mid">
-        FastManager will ask the operating system to power off in <span className="font-mono text-white">60 seconds</span>.
+      <p className="text-[12.5px] leading-relaxed text-ink-mid">
+        FastManager will ask the operating system to power off in <span className="font-mono text-ink-hi">60 seconds</span>.
         You can abort with <span className="kbd">shutdown /a</span> on Windows or <span className="kbd">shutdown -c</span> on Linux.
       </p>
-      <div className="mt-4 flex items-center justify-between rounded-xl border border-ember/25 bg-ember/[0.07] px-4 py-3">
-        <span className="text-[12px] text-ink-mid">Confirmation window closes in</span>
-        <span className="font-mono text-[20px] font-semibold text-ember-400 tabular-nums">{remaining}s</span>
+      <div className="mt-4 flex items-center justify-between rounded-[3px] border border-warn/30 bg-warn/[0.08] px-4 py-3">
+        <span className="text-[11px] text-ink-mid">Confirmation window closes in</span>
+        <span className="font-mono text-[20px] font-bold text-warn tabular-nums">{remaining}s</span>
       </div>
     </Modal>
   );

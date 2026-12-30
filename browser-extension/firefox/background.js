@@ -97,7 +97,7 @@ async function notify(title, message) {
 
 async function badge(text, color) {
   try {
-    await EXT.action.setBadgeBackgroundColor({ color: color || "#EF233C" });
+    await EXT.action.setBadgeBackgroundColor({ color: color || "#5865F2" });
     await EXT.action.setBadgeText({ text: text || "" });
   } catch (_) {
     // ignore
@@ -208,21 +208,21 @@ EXT.contextMenus.onClicked.addListener(async (info, tab) => {
         await sendDownload({ url, referer: tab && tab.url });
       }
       await notify("FastManager", /^magnet:/i.test(url) ? "Magnet sent to FastManager" : "Download sent to FastManager");
-      await badge("✓", "#10B981");
+      await badge("✓", "#3BE477");
     } else if (info.menuItemId === "fm-send-magnet") {
       const url = info.linkUrl || (info.selectionText || "").trim();
       await sendMagnet({ magnet: url });
       await notify("FastManager", "Magnet sent to FastManager");
-      await badge("✓", "#10B981");
+      await badge("✓", "#3BE477");
     } else if (info.menuItemId === "fm-send-selection") {
       const text = (info.selectionText || "").trim();
       const first = text.split(/\s+/)[0] || "";
       await sendAny(first, { referer: tab && tab.url });
       await notify("FastManager", "Link sent to FastManager");
-      await badge("✓", "#10B981");
+      await badge("✓", "#3BE477");
     }
   } catch (e) {
-    await badge("!", "#EF233C");
+    await badge("!", "#ED4245");
     await notify("FastManager error", e.message || String(e));
   }
 });
@@ -268,11 +268,11 @@ async function handleIntercept(item) {
     try {
       await EXT.downloads.erase({ id: item.id });
     } catch (_) {}
-    await badge("✓", "#10B981");
+    await badge("✓", "#3BE477");
     await notify("FastManager", "Queued: " + (data.filename || url));
   } catch (e) {
     // Fail open: the browser keeps the download when FastManager is offline.
-    await badge("!", "#EF233C");
+    await badge("!", "#ED4245");
     await notify("FastManager offline", "Browser kept the download. " + (e.message || ""));
   }
 }
@@ -285,7 +285,7 @@ EXT.runtime.onMessage.addListener((msg, sender, sendResponse) => {
       if (!msg || !msg.type) return sendResponse({ ok: false, error: "Unknown message" });
       if (msg.type === "fm-magnet" || msg.type === "fm-link") {
         await sendAny(msg.url, { referer: sender.tab && sender.tab.url });
-        await badge("✓", "#10B981");
+        await badge("✓", "#3BE477");
         await notify("FastManager", msg.type === "fm-magnet" ? "Magnet sent to FastManager" : "Link sent to FastManager");
         return sendResponse({ ok: true });
       }
@@ -302,7 +302,7 @@ EXT.runtime.onMessage.addListener((msg, sender, sendResponse) => {
       }
       if (msg.type === "fm-send") {
         const data = await sendAny(msg.url, { referer: msg.referer, filename: msg.filename });
-        await badge("✓", "#10B981");
+        await badge("✓", "#3BE477");
         return sendResponse({ ok: true, data });
       }
       if (msg.type === "fm-extract") {
@@ -310,12 +310,12 @@ EXT.runtime.onMessage.addListener((msg, sender, sendResponse) => {
         return sendResponse({ ok: true, data });
       }
       if (msg.type === "fm-config-changed") {
-        await badge("", "#EF233C");
+        await badge("", "#ED4245");
         return sendResponse({ ok: true });
       }
       return sendResponse({ ok: false, error: "Unknown message type" });
     } catch (e) {
-      await badge("!", "#EF233C");
+      await badge("!", "#ED4245");
       return sendResponse({ ok: false, error: e.message || String(e) });
     }
   })();

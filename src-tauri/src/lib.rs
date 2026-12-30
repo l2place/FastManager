@@ -6,6 +6,7 @@ pub mod engines;
 pub mod error;
 pub mod events;
 pub mod filesystem;
+pub mod incoming;
 pub mod models;
 pub mod network;
 pub mod scheduler;
@@ -149,12 +150,9 @@ pub fn run() {
         .try_init();
 
     let builder = tauri::Builder::default()
-        .plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| {
-            if let Some(window) = app.get_webview_window("main") {
-                let _ = window.show();
-                let _ = window.unminimize();
-                let _ = window.set_focus();
-            }
+        .plugin(tauri_plugin_single_instance::init(|app, args, cwd| {
+            incoming::focus_main(app);
+            incoming::handle_args(app, &args, Some(&cwd));
         }))
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_opener::init())
@@ -164,11 +162,13 @@ pub fn run() {
             match tauri::async_runtime::block_on(init_app(handle.clone())) {
                 Ok(state) => {
                     let _ = state;
-                    if std::env::args().any(|a| a == "--minimized") {
+                    let args: Vec<String> = std::env::args().collect();
+                    if args.iter().any(|a| a == "--minimized") {
                         if let Some(window) = app.get_webview_window("main") {
                             let _ = window.hide();
                         }
                     }
+                    incoming::handle_args(&handle, &args, None);
                 }
                 Err(e) => {
                     eprintln!("FastManager failed to initialise: {e}");
