@@ -1,4 +1,4 @@
-name: Release
+﻿name: Release
 
 # Builds installers for Windows, Linux and macOS, attaches them to a GitHub
 # Release for the current version (tag vX.Y.Z) and publishes the release page.
@@ -85,18 +85,30 @@ jobs:
           tagName: v__VERSION__
           releaseName: "FastManager v__VERSION__"
           releaseBody: |
-            **FastManager v__VERSION__** is an open-source desktop download manager for Windows, macOS and Linux, built with Rust, Tauri 2 and React.
+            **FastManager v__VERSION__** is an open-source desktop download manager for Windows, macOS and Linux, built with Rust, Tauri 2 and React â€” now with the true-black workbench interface, blurple accent, JetBrains Mono typography and the new pixel logo.
+
+            ![FastManager home](https://raw.githubusercontent.com/l2place/FastManager/main/docs/screenshots/workbench/home.png)
 
             ### Highlights
+            - True-black desktop interface in a fixed 816 Ã— 528 frameless window, with a custom title bar (minimize, run in background, close)
+            - System tray mode keeps downloads and seeding running; closing asks **Run in background** or **Quit FastManager** with a **Remember my choice** toggle and a matching setting under Settings â†’ General â†’ Window
             - Segmented HTTP/HTTPS downloads with pause/resume, automatic retries, SHA-256 verification and configurable speed limits
             - Resumable FTP downloads (REST)
             - BitTorrent engine: magnet links, `.torrent` files, DHT, PEX, HTTP/UDP trackers, selective file download, seeding limits and piece verification
+            - Opening `.torrent` or `magnet:` links pre-fills the Add download dialog and waits for confirmation â€” nothing downloads silently
+            - Windows first `.torrent` open shows the **How do you want to open this file?** chooser with FastManager
             - Connected peer inspector with IP addresses, client names, connection type, optional region lookup and Google Maps links
             - Website link extractor for PDFs, archives, media, documents and installers
             - Browser extensions for Chrome, Edge, Brave and Firefox
-            - Desktop interface with Home, Downloads, Torrents, Website and Settings, including inline priority controls and seeder/peer statistics
             - Automatic shutdown when all downloads finish
             - SQLite history, logs and settings
+
+            ### Screenshots
+            | | |
+            |---|---|
+            | ![Downloads](https://raw.githubusercontent.com/l2place/FastManager/main/docs/screenshots/workbench/downloads.png) | ![Torrents](https://raw.githubusercontent.com/l2place/FastManager/main/docs/screenshots/workbench/torrents.png) |
+            | ![Torrent inspector](https://raw.githubusercontent.com/l2place/FastManager/main/docs/screenshots/workbench/torrent-detail.png) | ![Website extractor](https://raw.githubusercontent.com/l2place/FastManager/main/docs/screenshots/workbench/website.png) |
+            | ![Add download](https://raw.githubusercontent.com/l2place/FastManager/main/docs/screenshots/workbench/add-link.png) | ![Settings](https://raw.githubusercontent.com/l2place/FastManager/main/docs/screenshots/workbench/settings-general.png) |
 
             ### Downloads
             | Platform | Files |
@@ -107,8 +119,8 @@ jobs:
 
             ### Installation
             1. Download the file for your platform from **Assets** below.
-            2. Run the installer. The Windows setup displays the MIT license and installs to Program Files.
-            3. Open FastManager and press **Add Download**, or paste a magnet link on **Torrents**.
+            2. Run the installer. The Windows setup shows the MIT license, lets you choose the install folder (default `C:\Program Files\FastManager`), and adds Start Menu and optional desktop shortcuts.
+            3. Open FastManager and press **Add Download**, or drop a `.torrent` / `magnet:` link into the dialog and confirm with **Add torrent**.
             4. Optional: enable browser integration in **Settings > Advanced** and load the extension from `browser-extension/`.
 
             ### Release notes
@@ -144,3 +156,4 @@ jobs:
           fi
           gh release view "$TAG" --json name,tagName,url,isDraft,publishedAt,assets \
             -q '"\(.name) | \(.tagName) | draft=\(.isDraft) | \(.url) | assets=\(.assets | map(.name) | join(", "))"'
+

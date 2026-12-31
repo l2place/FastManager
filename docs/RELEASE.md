@@ -97,9 +97,11 @@ Then on GitHub:
 ## What the Windows installer includes
 
 - Publisher **l2place**, homepage `https://github.com/l2place/FastManager`, copyright © 2026 l2place.
-- MIT license page (`bundle.licenseFile = "../LICENSE"`) shown during installation.
-- App icon, Start Menu shortcut, uninstaller and Add/Remove Programs entry.
-- Installs to `C:\Program Files\FastManager` (per-machine, requires admin).
+- NSIS Modern UI flow: Welcome → MIT license → Choose Install Location (default `C:\Program Files\FastManager`, editable or Browse) → Finish.
+- Pixel twin-chevron FastManager icon on the setup, uninstaller and installed app.
+- Start Menu shortcut, optional desktop shortcut and uninstaller.
+- Registers the app for Windows Search / Default Apps (`Capabilities`, `RegisteredApplications`, `App Paths`) and registers `Applications\fastmanager.exe\SupportedTypes` for `.torrent` and `.magnet` so the first open shows the Windows **How do you want to open this file?** chooser with FastManager listed. Legacy `OpenWithProgids` values are removed on upgrade and uninstall.
+- Installs per-machine to `C:\Program Files\FastManager` by default (requires admin).
 
 ## Release checklist
 

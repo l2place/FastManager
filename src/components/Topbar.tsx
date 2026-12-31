@@ -88,7 +88,7 @@ export function Topbar() {
 
   return (
     <header className="relative z-30 flex h-12 shrink-0 items-center gap-3 border-b border-line bg-panel px-5 lg:px-7">
-      <span className="truncate text-[15px] font-bold leading-none text-ink-hi">{titleFor(view)}</span>
+      <span className="shrink-0 text-[15px] font-bold leading-none text-ink-hi">{titleFor(view)}</span>
 
       <div className="ml-auto flex shrink-0 items-center gap-2">
         <div className="relative hidden sm:block">
@@ -100,7 +100,7 @@ export function Topbar() {
             onChange={(e) => onSearchChange(e.target.value)}
             placeholder="Search…"
             aria-label="Search downloads and torrents"
-            className="h-9 w-[196px] rounded-[3px] border border-line bg-field pl-9 pr-9 font-mono text-[13px] text-ink-hi placeholder:text-ink-low transition-colors duration-150 hover:border-line-strong hover:bg-field-hover focus:border-accent focus:bg-field-hover focus:outline-none focus:ring-1 focus:ring-accent md:w-[224px] xl:w-[260px]"
+            className="h-9 w-[196px] rounded-[3px] border border-line bg-field pl-9 pr-9 font-mono text-[13px] text-ink-hi placeholder:text-ink-low transition-colors duration-150 hover:border-line-strong hover:bg-field-hover focus:border-accent focus:bg-field-hover focus:outline-none focus:ring-1 focus:ring-accent"
             spellCheck={false}
           />
           {search ? (

@@ -4,6 +4,23 @@ All notable changes to FastManager are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this project uses
 [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Interface redesign
+- New true-black workbench interface with a blurple accent (`#5865F2`), JetBrains Mono throughout, 4px maximum corner radius, and the pixel twin-chevron FastManager logo across the app, installer, tray and icons.
+- Window locked to 816 × 528 (non-resizable, non-maximizable) with a custom title bar: minimize, Run in background and close.
+- Docs screenshots and README refreshed to match the new interface.
+
+### System tray & close behaviour
+- System tray icon with left-click show/hide and a context menu: Show FastManager, Run in background, Quit FastManager. Transfers and seeding keep running while hidden.
+- Closing FastManager opens a prompt to **Run in background** or **Quit FastManager**, with a **Remember my choice** toggle.
+- New setting **Settings → General → Window → When closing FastManager**: Ask every time / Run in background / Quit FastManager.
+- Top-bar page title no longer truncates at the fixed window width.
+
+### Torrent & magnet handling
+- Opening a `.torrent`, saved `.magnet` file or `magnet:` link no longer starts downloading silently. FastManager opens **Add download → Torrent / Magnet** prefilled and waits for **Add torrent** confirmation; cold-start requests are queued in Rust and single-instance requests focus the running window.
+- Windows installer now registers `Applications\fastmanager.exe\SupportedTypes` for `.torrent` and `.magnet` instead of forcing `OpenWithProgids`, so the first open shows the Windows **How do you want to open this file?** chooser listing FastManager. Legacy `OpenWithProgids` values are removed on upgrade/uninstall.
+
 ## [1.0.0] — 2026-12-22
 
 First public open-source release (MIT).
