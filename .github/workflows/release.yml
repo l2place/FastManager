@@ -1,4 +1,4 @@
-﻿name: Release
+name: Release
 
 # Builds installers for Windows, Linux and macOS, attaches them to a GitHub
 # Release for the current version (tag vX.Y.Z) and publishes the release page.
@@ -85,17 +85,17 @@ jobs:
           tagName: v__VERSION__
           releaseName: "FastManager v__VERSION__"
           releaseBody: |
-            **FastManager v__VERSION__** is an open-source desktop download manager for Windows, macOS and Linux, built with Rust, Tauri 2 and React â€” now with the true-black workbench interface, blurple accent, JetBrains Mono typography and the new pixel logo.
+            **FastManager v__VERSION__** is an open-source desktop download manager for Windows, macOS and Linux, built with Rust, Tauri 2 and React — now with the true-black workbench interface, blurple accent, JetBrains Mono typography and the new pixel logo.
 
             ![FastManager home](https://raw.githubusercontent.com/l2place/FastManager/main/docs/screenshots/workbench/home.png)
 
             ### Highlights
-            - True-black desktop interface in a fixed 816 Ã— 528 frameless window, with a custom title bar (minimize, run in background, close)
-            - System tray mode keeps downloads and seeding running; closing asks **Run in background** or **Quit FastManager** with a **Remember my choice** toggle and a matching setting under Settings â†’ General â†’ Window
+            - True-black desktop interface in a fixed 816 × 528 frameless window, with a custom title bar (minimize, run in background, close)
+            - System tray mode keeps downloads and seeding running; closing asks **Run in background** or **Quit FastManager** with a **Remember my choice** toggle and a matching setting under Settings → General → Window
             - Segmented HTTP/HTTPS downloads with pause/resume, automatic retries, SHA-256 verification and configurable speed limits
             - Resumable FTP downloads (REST)
             - BitTorrent engine: magnet links, `.torrent` files, DHT, PEX, HTTP/UDP trackers, selective file download, seeding limits and piece verification
-            - Opening `.torrent` or `magnet:` links pre-fills the Add download dialog and waits for confirmation â€” nothing downloads silently
+            - Opening `.torrent` or `magnet:` links pre-fills the Add download dialog and waits for confirmation — nothing downloads silently
             - Windows first `.torrent` open shows the **How do you want to open this file?** chooser with FastManager
             - Connected peer inspector with IP addresses, client names, connection type, optional region lookup and Google Maps links
             - Website link extractor for PDFs, archives, media, documents and installers

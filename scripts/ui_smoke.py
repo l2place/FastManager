@@ -1,4 +1,4 @@
-﻿"""Dev-only UI smoke/screenshot pass against the mock preview server.
+"""Dev-only UI smoke/screenshot pass against the mock preview server.
 
 Usage: VITE_MOCK=1 npx vite --port 1420   (in one shell)
        python scripts/ui_smoke.py
@@ -25,14 +25,14 @@ def main():
         page.on("console", lambda m: errors.append(f"console[{m.type}]: {m.text}") if m.type == "error" else None)
         page.on("pageerror", lambda e: errors.append(f"pageerror: {e}"))
 
-        # â”€â”€ Home
+        # ── Home
         page.goto(BASE + "/#/home")
         page.wait_for_selector("text=Your downloads")
         page.wait_for_timeout(900)
         page.screenshot(path=str(OUT / "home.png"))
         results.append("home loaded")
 
-        # â”€â”€ Add link via modal
+        # ── Add link via modal
         page.locator("aside").get_by_role("button", name="Add Download").click()
         page.wait_for_selector("#add-url")
         page.fill("#add-url", "https://releases.ubuntu.com/24.04.2/ubuntu-24.04.2-desktop-amd64.iso")
@@ -43,7 +43,7 @@ def main():
         page.wait_for_timeout(800)
         results.append("link download queued")
 
-        # â”€â”€ Add torrent via modal
+        # ── Add torrent via modal
         page.locator("aside").get_by_role("button", name="Add Download").click()
         page.wait_for_selector("#add-url")
         page.get_by_role("button", name="Torrent / Magnet").click()
@@ -54,14 +54,14 @@ def main():
         page.wait_for_timeout(1000)
         results.append("torrent added via modal; view=" + page.evaluate("location.hash"))
 
-        # â”€â”€ Torrents quick-add bar
+        # ── Torrents quick-add bar
         page.fill('input[aria-label="Magnet link"]', "magnet:?xt=urn:btih:c1a4e7f29b3d8065a2f4c7e1b9d3068a5f2c4e71&dn=quick-magnet")
         page.get_by_role("button", name="Add magnet").click()
         page.wait_for_timeout(900)
         page.screenshot(path=str(OUT / "torrents.png"))
         results.append("quick magnet added; torrents=" + str(page.locator("[data-torrent-id]").count()))
 
-        # â”€â”€ Torrent inspector: peers/seeders + locate + Google Maps pin button
+        # ── Torrent inspector: peers/seeders + locate + Google Maps pin button
         page.locator("[data-torrent-id] button", has_text="sintel-4k-open-movie").first.click()
         page.wait_for_selector("text=Info hash")
         page.wait_for_timeout(400)
@@ -83,7 +83,7 @@ def main():
         page.keyboard.press("Escape")
         page.wait_for_timeout(300)
 
-        # â”€â”€ Downloads page: filters, priority control, bulk select
+        # ── Downloads page: filters, priority control, bulk select
         page.locator("aside").get_by_role("button", name="Downloads").click()
         page.wait_for_selector("button:has-text('Downloading')")
         page.wait_for_timeout(700)
@@ -103,7 +103,7 @@ def main():
         page.wait_for_timeout(700)
         results.append(f"downloads rendered; completed filter={completed_count}; priority menu ok")
 
-        # â”€â”€ Download detail + logs
+        # ── Download detail + logs
         page.locator("[data-download-id] button", has_text="ubuntu-24.04.2").first.click()
         page.wait_for_selector("text=Source link")
         page.wait_for_timeout(300)
@@ -114,7 +114,7 @@ def main():
         page.wait_for_timeout(250)
         results.append("download detail + logs ok")
 
-        # â”€â”€ Bulk select bar
+        # ── Bulk select bar
         page.get_by_role("button", name="Select", exact=True).click()
         page.locator("[data-download-id] [role=checkbox]").nth(0).click()
         page.locator("[data-download-id] [role=checkbox]").nth(1).click()
@@ -122,7 +122,7 @@ def main():
         results.append("bulk selected=" + page.locator("text=2 selected").count().__str__())
         page.get_by_role("button", name="Done", exact=True).click()
 
-        # â”€â”€ Website page
+        # ── Website page
         page.locator("aside").get_by_role("button", name="Website").click()
         page.wait_for_selector('input[aria-label="Website URL"]')
         page.fill('input[aria-label="Website URL"]', "https://example.com/downloads")
@@ -134,7 +134,7 @@ def main():
         page.wait_for_timeout(1100)
         results.append("website scan + bulk download; view=" + page.evaluate("location.hash"))
 
-        # â”€â”€ Settings (3 tabs)
+        # ── Settings (3 tabs)
         page.locator("aside").get_by_role("button", name="Settings").click()
         page.wait_for_selector("text=Folders")
         page.wait_for_timeout(400)
